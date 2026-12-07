@@ -3865,3 +3865,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was seen by the user.
 - **Not verified:** the live site after this commit (not pushed at the time of this entry); that a favicon or social-sharing image does not depend on the deleted files (they use `favicon.svg`, `favicon-32.png`, `favicon-180.png` and `og-image.png`, which stay).
 - **Left as is on purpose:** the 1.6 MB mockup in `design-reference/`, the legacy admin API routes and pages (still used by "Add an opportunity"), the 10 Neon login SDK audit issues (no fix available), the log itself.
+
+## Step 32 — Private shortlist saved on the device
+
+- **Date:** 2026-12-07
+- **Previous commit:** `b76d36c` (home page summary), already pushed.
+- **Decisions by the user:** chose "Option A": nothing a young person types into the Fit Explainer or the Coach is stored, anywhere, including their own browser; those results are point-in-time and meant to be printed or downloaded. The only thing kept is a shortlist of saved listings, on the device only. Then: "commit the shortlist locally and push it up."
+- **What changed:** a Save / Saved toggle button on every listing card and on the listing page; a Saved page at `/en/saved` and `/es/saved` (nav link "Saved" / "Guardadas") with Print, Download as text, Remove and Remove all (with a confirmation step); print styles that hide the header and footer. The browser keeps only a list of listing ids (`localStorage`, key `openraiz.shortlist.v1`, at most 30). The Saved page reads the existing public `/api/opportunities` list and picks out the saved ones in the browser, so the server never learns which listings a visitor saved; there is no new API route and no database change. The rules (`lib/shortlist.js`: read, toggle, cap, ids only) were written test-first: the 7 new tests failed before the module existed and passed after. New EN/ES strings are in `saved.*`, `nav.saved` and `meta.titles.saved`.
+- **Checks (Claude-verified):** `npm test` 165 of 165, lint and production build pass; local production server: `/en/saved`, `/es/saved` and the list page answer 200, 10 Save buttons on the list; permission checker 62 of 62 locally.
+- **Spanish for review (unreviewed by the user):** all of `saved.*` (tú), "Guardadas", "Oportunidades guardadas | OpenRaiz".
+- **User-verified:** nothing in this entry was itemized as checked by the user. A local preview was opened in their browser, but they did not report what they saw.
+- **Not verified:** clicking Save and Remove in a real browser; the Saved page after a real save; Print and Download output; the phone layout of the Save button in the card footer; the Spanish page visually; an accessibility (axe) pass on `/saved`; the live site after this push.
+- **Not in this commit:** the Fit Explainer / Coach print and download buttons, the trust labels (needs a migration the user has not approved), and the Next.js security upgrade (tested on branch `security-upgrade-check`: 16.5.1 passes tests, lint, build and the permission checker; not merged).

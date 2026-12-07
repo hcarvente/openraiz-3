@@ -10,6 +10,7 @@ const ITEMS = [
   { path: "/", key: "about" },
   { path: "/opportunities", key: "opportunities" },
   { path: "/interview", key: "interview" },
+  { path: "/saved", key: "saved" },
 ];
 
 export default function NavLinks({ labels }) {

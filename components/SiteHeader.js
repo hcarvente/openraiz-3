@@ -40,7 +40,7 @@ export default function SiteHeader({ lang = "en", showLanguageToggle = true }) {
       </Link>
       <HeaderMenu label={t.nav.label} menuLabel={t.nav.menu}>
         <Suspense fallback={null}>
-          <NavLinks labels={{ about: t.nav.about, opportunities: t.nav.opportunities, interview: t.nav.interview }} />
+          <NavLinks labels={{ about: t.nav.about, opportunities: t.nav.opportunities, interview: t.nav.interview, saved: t.nav.saved }} />
         </Suspense>
         <Suspense fallback={null}>
           <AuthLinks lang={lang} />

@@ -10,6 +10,7 @@
 // the admin routes and write APIs are locked to admins, and a signed-in admin view will turn it on later.
 import Link from "next/link";
 import DeleteOpportunityButton from "@/components/DeleteOpportunityButton";
+import SaveButton from "@/components/shortlist/SaveButton";
 import TypeIcon from "@/components/TypeIcon";
 import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
@@ -37,6 +38,7 @@ function Icon({ size = 16, children }) {
 
 export default function OpportunityCard({ opportunity, today, lang = "en", showAdminActions = false }) {
   const t = getDictionary(lang).card;
+  const savedCopy = getDictionary(lang).saved;
   const view = translatedView(opportunity, lang); // the original, or its approved translation
   const typeLabel = t.types[opportunity.type] ?? opportunity.type;
   const statusLabel = t.statuses[opportunity.status] ?? opportunity.status;
@@ -111,6 +113,7 @@ export default function OpportunityCard({ opportunity, today, lang = "en", showA
           <li className={`pill pill-status-${opportunity.status}`}>{statusLabel}</li>
           <li className="pill pill-relevance">{fill(t.livedExperience, { level: relevanceLabel })}</li>
         </ul>
+        {!showAdminActions ? <SaveButton listingId={opportunity.id} title={view.text.title} copy={savedCopy} /> : null}
         {showAdminActions ? (
           <div className="card-actions">
             <Link

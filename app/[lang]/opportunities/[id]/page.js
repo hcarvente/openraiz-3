@@ -10,6 +10,7 @@ import { connection } from "next/server";
 import ContactForm from "@/components/contact/ContactForm";
 import ReportForm from "@/components/report/ReportForm";
 import JobFitExplainer from "@/components/fit/JobFitExplainer";
+import SaveButton from "@/components/shortlist/SaveButton";
 import { getCurrentUser } from "@/lib/roles";
 import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
@@ -124,6 +125,9 @@ async function Detail({ params }) {
           <li className={`pill pill-status-${o.status}`}>{card.statuses[o.status] ?? o.status}</li>
           <li className="pill pill-relevance">{fill(card.livedExperience, { level: levelLabel })}</li>
         </ul>
+        <p>
+          <SaveButton listingId={row.id} title={view.text.title} copy={dictionary.saved} />
+        </p>
         {view.showNote ? <p className="page-note">{CONTENT_LANG === "es" ? d.spanishOnly : d.englishOnly}</p> : null}
       </header>
 
