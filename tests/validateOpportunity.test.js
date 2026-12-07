@@ -122,3 +122,32 @@ test("changing a workshop into a job needs the event date cleared in the same re
   assert.equal(validateOpportunityUpdate({ type: "job" }, withDate).ok, false);
   assert.equal(validateOpportunityUpdate({ type: "job", eventDate: null }, withDate).ok, true);
 });
+
+// ---------- Verified date (an admin sets it when a person has checked the listing against its source) ----------
+
+test("a verified date is optional, read as a calendar date, and empty means never verified", () => {
+  assert.equal(validateOpportunity(valid).data.verifiedAt, null);
+  assert.equal(validateOpportunity({ ...valid, verifiedAt: "" }).data.verifiedAt, null);
+  const result = validateOpportunity({ ...valid, verifiedAt: "2026-12-01" });
+  assert.equal(result.ok, true);
+  assert.equal(result.data.verifiedAt.toISOString().slice(0, 10), "2026-12-01");
+});
+
+test("a verified date must be a real date and cannot be in the future", () => {
+  assert.deepEqual(fields(validateOpportunity({ ...valid, verifiedAt: "soon" })), ["verifiedAt"]);
+  assert.deepEqual(fields(validateOpportunity({ ...valid, verifiedAt: "2026-13-40" })), ["verifiedAt"]);
+  assert.deepEqual(fields(validateOpportunity({ ...valid, verifiedAt: "2999-01-01" })), ["verifiedAt"]);
+});
+
+test("an update can set, change and clear the verified date, but never the demo flag", () => {
+  const existing = { ...valid, datePosted: new Date("2026-10-01T00:00:00Z"), verifiedAt: null, deadline: null, eventDate: null, lastUpdated: new Date("2026-10-02T00:00:00Z"), createdAt: new Date("2026-10-01T10:00:00Z"), skills: [], status: "active", originalLang: "en" };
+  const set = validateOpportunityUpdate({ verifiedAt: "2026-12-05" }, existing);
+  assert.equal(set.ok, true);
+  assert.deepEqual(Object.keys(set.data), ["verifiedAt"]);
+  assert.equal(set.data.verifiedAt.toISOString().slice(0, 10), "2026-12-05");
+  const cleared = validateOpportunityUpdate({ verifiedAt: null }, { ...existing, verifiedAt: new Date("2026-12-05T00:00:00Z") });
+  assert.equal(cleared.ok, true);
+  assert.equal(cleared.data.verifiedAt, null);
+  assert.deepEqual(fields(validateOpportunityUpdate({ isDemo: false }, existing)), ["isDemo"]);
+  assert.deepEqual(fields(validateOpportunity({ ...valid, isDemo: true })), ["isDemo"]);
+});

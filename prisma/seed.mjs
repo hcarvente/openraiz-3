@@ -4,7 +4,8 @@
 //   npm run db:seed
 //
 // It uses plain SQL through `pg` and the direct connection string (DIRECT_URL), because it is a one-off script and
-// does not need the app's Prisma client. Every seeded listing is approved and has no owner (it belongs to OpenRaiz).
+// does not need the app's Prisma client. Every seeded listing is approved, has no owner (it belongs to OpenRaiz), and is
+// marked isDemo (the sample listings are fictional, so the site labels them "Demo listing").
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { LISTINGS } from "./seed-data.mjs";
@@ -26,11 +27,11 @@ try {
          "id", "legacyId", "title", "organization", "description", "summary", "requirements", "skills", "category",
          "commitment", "type", "livedExperienceRelevance", "status", "source", "locationType", "city", "state",
          "address", "isPaid", "compensation", "datePosted", "deadline", "lastUpdated", "applyMethodType",
-         "applyMethodValue", "approvalStatus"
+         "applyMethodValue", "approvalStatus", "isDemo"
        ) VALUES (
          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::"OpportunityType", $12::"LivedExperienceRelevance",
          $13::"OpportunityStatus", $14, $15::"LocationType", $16, $17, $18, $19, $20, $21::date, $22::date, $23::date,
-         $24::"ApplyMethodType", $25, 'approved'::"ApprovalStatus"
+         $24::"ApplyMethodType", $25, 'approved'::"ApprovalStatus", true
        ) ON CONFLICT ("legacyId") DO NOTHING`,
       [
         randomUUID(), x.legacyId, x.title, x.organization, x.description, x.summary, x.requirements, x.skills, x.category,

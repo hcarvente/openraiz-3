@@ -2371,3 +2371,27 @@ input[type="checkbox"] {
     text-decoration: underline;
   }
 }
+
+/* ---------- Trust labels: demo / verified / not yet verified (the words carry the meaning, the colour only helps) ---------- */
+.pill-trust-demo {
+  background: #fdecc8;
+  color: #5c3b00;
+  border: 1px solid #c98a1a;
+}
+
+.pill-trust-verified {
+  background: #e3f1e6;
+  color: #17432a;
+  border: 1px solid #5b9a6e;
+}
+
+.pill-trust-verified.is-stale,
+.pill-trust-unverified {
+  background: #f2efe8;
+  color: #3b3a36;
+  border: 1px dashed #8a8579;
+}
+
+.trust-note {
+  max-width: 60ch;
+}

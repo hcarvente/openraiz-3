@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PUBLIC_WHERE, isPubliclyVisible } from "../lib/opportunityVisibility.js";
 import { serializePublicOpportunity, serializeOpportunity } from "../lib/serializeOpportunity.js";
-import { toPatchBody, toRequestBody, emptyOpportunityValues, parseSkillsText } from "../lib/opportunityOptions.js";
+import { toPatchBody, toRequestBody, emptyOpportunityValues, parseSkillsText, valuesFromOpportunity } from "../lib/opportunityOptions.js";
 
 test("only approved listings that are not archived are public", () => {
   assert.equal(isPubliclyVisible({ approvalStatus: "approved", status: "active" }), true);
@@ -45,4 +45,18 @@ test("the event date is sent only for workshops and events", () => {
   const base = { ...emptyOpportunityValues(), eventDate: "2026-11-20", paid: "no", locationType: "remote" };
   assert.equal(toRequestBody({ ...base, type: "event" }).eventDate, "2026-11-20");
   assert.equal("eventDate" in toRequestBody({ ...base, type: "job" }), false);
+});
+
+test("the form carries the verified date: empty when none, sent only when set, and compared when editing", () => {
+  assert.equal(emptyOpportunityValues().verifiedAt, "");
+  const filled = { ...emptyOpportunityValues(), type: "job" };
+  assert.equal("verifiedAt" in toRequestBody(filled), false);
+  assert.equal(toRequestBody({ ...filled, verifiedAt: "2026-12-05" }).verifiedAt, "2026-12-05");
+  assert.equal(valuesFromOpportunity({ verifiedAt: "2026-12-05" }).verifiedAt, "2026-12-05");
+  assert.equal(valuesFromOpportunity({ verifiedAt: null }).verifiedAt, "");
+  const before = valuesFromOpportunity({ verifiedAt: null });
+  assert.deepEqual(toPatchBody(before, { ...before, verifiedAt: "2026-12-05" }), { verifiedAt: "2026-12-05" });
+  const after = valuesFromOpportunity({ verifiedAt: "2026-12-05" });
+  assert.deepEqual(toPatchBody(after, { ...after, verifiedAt: "" }), { verifiedAt: null });
+  assert.deepEqual(toPatchBody(after, { ...after }), {});
 });

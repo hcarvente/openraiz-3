@@ -11,6 +11,8 @@ import ContactForm from "@/components/contact/ContactForm";
 import ReportForm from "@/components/report/ReportForm";
 import JobFitExplainer from "@/components/fit/JobFitExplainer";
 import SaveButton from "@/components/shortlist/SaveButton";
+import TrustPill from "@/components/TrustPill";
+import { listingTrustState } from "@/lib/listingTrust";
 import { getCurrentUser } from "@/lib/roles";
 import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
@@ -104,6 +106,7 @@ async function Detail({ params }) {
   await connection(); // "today" changes, so this page is worked out for each visitor, never ahead of time
   const today = new Date().toISOString().slice(0, 10);
   const deadlinePassed = Boolean(o.deadline) && o.deadline < today;
+  const trust = listingTrustState(o, today);
   const place = [o.city, o.state].filter(Boolean).join(", ");
   const arrangement = card.locations[o.locationType] ?? o.locationType;
   const location = o.locationType === "remote" || !place ? arrangement : `${arrangement} · ${place}`;
@@ -124,7 +127,11 @@ async function Detail({ params }) {
           <li className="pill">{card.types[o.type] ?? o.type}</li>
           <li className={`pill pill-status-${o.status}`}>{card.statuses[o.status] ?? o.status}</li>
           <li className="pill pill-relevance">{fill(card.livedExperience, { level: levelLabel })}</li>
+          <TrustPill listing={o} today={today} lang={lang} />
         </ul>
+        {trust.state !== "verified" ? (
+          <p className="page-note trust-note">{trust.state === "demo" ? dictionary.trust.demoNote : dictionary.trust.unverifiedNote}</p>
+        ) : null}
         <p>
           <SaveButton listingId={row.id} title={view.text.title} copy={dictionary.saved} />
         </p>
@@ -311,6 +318,12 @@ async function Detail({ params }) {
             <Row label={d.posted}>
               <time dateTime={o.datePosted}>{formatDate(o.datePosted, lang)}</time>
             </Row>
+            {trust.state === "verified" ? (
+              <Row label={dictionary.trust.verifiedRow}>
+                <time dateTime={trust.verifiedAt}>{formatDate(trust.verifiedAt, lang)}</time>
+                {trust.stale ? ` · ${dictionary.trust.staleHint}` : ""}
+              </Row>
+            ) : null}
             <Row label={d.postedBy}>
               {poster ? (
                 <>

@@ -456,6 +456,22 @@ export default function OpportunityForm({ mode = "create", opportunityId, initia
             {(p) => <input type="date" {...p} {...bind("deadline")} />}
           </Field>
 
+          <Field
+            name="verifiedAt"
+            label="Verified on (optional)"
+            hint="The date someone last checked this listing against its source. Leave blank if nobody has."
+            error={fieldErrors.verifiedAt}
+          >
+            {(p) => (
+              <>
+                <input type="date" {...p} {...bind("verifiedAt")} />
+                <button type="button" className="button button-secondary button-small" onClick={() => setValue("verifiedAt", today)}>
+                  Mark verified today
+                </button>
+              </>
+            )}
+          </Field>
+
           <Field name="status" label="Status" error={fieldErrors.status}>
             {(p) => (
               <select {...p} {...bind("status")}>

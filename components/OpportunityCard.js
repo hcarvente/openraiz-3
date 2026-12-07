@@ -11,6 +11,7 @@
 import Link from "next/link";
 import DeleteOpportunityButton from "@/components/DeleteOpportunityButton";
 import SaveButton from "@/components/shortlist/SaveButton";
+import TrustPill from "@/components/TrustPill";
 import TypeIcon from "@/components/TypeIcon";
 import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
@@ -112,6 +113,7 @@ export default function OpportunityCard({ opportunity, today, lang = "en", showA
         <ul className="card-pills">
           <li className={`pill pill-status-${opportunity.status}`}>{statusLabel}</li>
           <li className="pill pill-relevance">{fill(t.livedExperience, { level: relevanceLabel })}</li>
+          <TrustPill listing={opportunity} today={today} lang={lang} />
         </ul>
         {!showAdminActions ? <SaveButton listingId={opportunity.id} title={view.text.title} copy={savedCopy} /> : null}
         {showAdminActions ? (

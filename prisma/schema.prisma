@@ -98,6 +98,13 @@ model Opportunity {
   // see PROMPT_LOG.md (Step 2.5) for how that will be verified before any import.
   lastUpdated DateTime @updatedAt @db.Date
 
+  // The date a person last checked this listing against its source (empty = never verified). Set by hand in the admin
+  // forms; not the same as lastUpdated, which changes whenever any field is saved.
+  verifiedAt DateTime? @db.Date
+
+  // True for the fictional sample listings (placeholder organizations and links). They are shown with a "Demo listing" label.
+  isDemo Boolean @default(false)
+
   // Original `applyMethod` object, flattened.
   applyMethodType  ApplyMethodType
   applyMethodValue String
