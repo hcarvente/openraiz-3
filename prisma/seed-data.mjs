@@ -1,6 +1,6 @@
 // The 10 sample listings from the original OpenRaiz site (data/opportunities.json), with the extra text drafted for
 // OpenRaiz 3.0 (summary, requirements, skills, category, commitment). Dates are calendar dates, "YYYY-MM-DD".
-// Two deadlines differ from V1 on purpose, so the demo does not show them as already passed (marked below).
+// Some deadlines differ from V1 on purpose (moved forward, most recently on 2026-12-08), so the demo does not show them as already passed.
 // The apply links and emails are placeholders (example.org).
 export const LISTINGS = [
   {
@@ -29,7 +29,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $24/hr",
     "datePosted": "2026-09-01",
-    "deadline": "2026-11-15",
+    "deadline": "2027-04-30",
     "lastUpdated": "2026-09-01",
     "applyMethodType": "url",
     "applyMethodValue": "https://example.org/apply/health-fellow"
@@ -91,7 +91,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $58,000/yr",
     "datePosted": "2026-09-10",
-    "deadline": "2026-12-01",
+    "deadline": "2027-06-30",
     "lastUpdated": "2026-09-10",
     "applyMethodType": "url",
     "applyMethodValue": "https://example.org/apply/community-organizer"
@@ -121,7 +121,7 @@ export const LISTINGS = [
     "isPaid": false,
     "compensation": "Unpaid",
     "datePosted": "2026-07-01",
-    "deadline": "2026-12-15",
+    "deadline": "2027-03-15",
     "lastUpdated": "2026-09-20",
     "applyMethodType": "email",
     "applyMethodValue": "volunteer@harborcollective.example.org"
@@ -151,7 +151,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $22/hr",
     "datePosted": "2026-06-01",
-    "deadline": "2027-01-31",
+    "deadline": "2027-06-15",
     "lastUpdated": "2026-06-01",
     "applyMethodType": "url",
     "applyMethodValue": "https://example.org/apply/policy-fellow"
@@ -182,7 +182,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $19/hr",
     "datePosted": "2026-09-15",
-    "deadline": "2026-11-30",
+    "deadline": "2027-05-31",
     "lastUpdated": "2026-09-15",
     "applyMethodType": "url",
     "applyMethodValue": "https://example.org/apply/program-assistant"
@@ -242,7 +242,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $23/hr",
     "datePosted": "2026-09-12",
-    "deadline": "2027-01-09",
+    "deadline": "2027-04-15",
     "lastUpdated": "2026-09-12",
     "applyMethodType": "url",
     "applyMethodValue": "https://example.org/apply/reentry-housing-fellow"
@@ -272,7 +272,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $52,000/yr",
     "datePosted": "2026-09-18",
-    "deadline": "2027-01-15",
+    "deadline": "2027-05-15",
     "lastUpdated": "2026-09-18",
     "applyMethodType": "url",
     "applyMethodValue": "https://example.org/apply/outreach-coordinator"
@@ -302,7 +302,7 @@ export const LISTINGS = [
     "isPaid": true,
     "compensation": "Paid, $20/hr",
     "datePosted": "2026-09-22",
-    "deadline": "2026-12-20",
+    "deadline": "2027-03-31",
     "lastUpdated": "2026-09-22",
     "applyMethodType": "email",
     "applyMethodValue": "internships@brightpathlegal.example.org"

@@ -3903,3 +3903,14 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was itemized as checked by the user. The user was given a local preview but did not report on the buttons.
 - **Not verified:** the Print and Download buttons on a real result in a browser (the agent can only reach the API, not click); the print preview and the downloaded file's content; the Spanish pages; the phone layout; an axe pass on the new buttons; the live site with this change (not pushed at the time of this entry).
 - **Related finding (not part of this commit):** on 2026-12-07 `gemini-3.1-flash-lite` (the code default) returned HTTP 503 "high demand" on every call through the app; `gemini-3.5-flash-lite` and `gemini-flash-lite-latest` answered, and `gemini-2.5-*` returned 404 "no longer available to new users". The live site's Job-Fit call worked later that day. Setting `GEMINI_MODEL` (in `.env` and Vercel) is the user's step and was not done by the agent. The default in code was not changed.
+
+## Step 35 — Demo deadlines moved into 2027
+
+- **Date:** 2026-12-08
+- **Previous commit:** `fbc379d` (print and download), not pushed until this step.
+- **Decisions by the user:** approved moving the 3 expired demo deadlines ("Lets do 1"); clarified that 2026-12-10 is the feature deadline and demo day is 2026-12-17; then "Edit all dates on demo opportunities so that they are future oriented" and "Commit and push if all is good".
+- **What changed:** all 8 demo listings that have a deadline now close between 2027-03-15 and 2027-06-30, in `prisma/seed-data.mjs` and in both the development and live databases (a direct update limited to rows marked demo; it showed on the live site before this push). The 2 listings with no deadline are unchanged. Posted and last-updated dates were left in 2026, since they describe past events (the agent's reading of "all dates"). No schema change.
+- **Checks (Claude-verified):** `npm test` 180 of 180, lint and production build pass, permission checker 62 of 62 locally; the live public API shows the new deadlines.
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** the new dates in a real browser; the print and download buttons in a browser (they go live with this push).
+- **Open:** `next build` showed a recommendation to run a Next.js security upgrade; not run (an earlier test of 16.5.1 is on branch `security-upgrade-check`, not merged).
