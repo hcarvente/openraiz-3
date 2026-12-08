@@ -201,7 +201,7 @@ async function Detail({ params }) {
 
           <section aria-labelledby="fit-heading" className="fit-section">
             <h2 id="fit-heading">{dictionary.fit.heading}</h2>
-            <JobFitExplainer listingId={row.id} lang={lang} copy={dictionary.fit} />
+            <JobFitExplainer listingId={row.id} listingTitle={view.text.title} lang={lang} copy={dictionary.fit} resultsCopy={dictionary.results} />
             <p className="fit-practice">
               <Link className="button button-secondary" href={`${localePath(lang, "/interview")}?opportunity=${row.id}`}>
                 {dictionary.interview.practiceLink}

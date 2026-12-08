@@ -2370,6 +2370,27 @@ input[type="checkbox"] {
     color: #000;
     text-decoration: underline;
   }
+
+  /* Printing one AI result: while the print dialog is open, only the result is shown (see components/ResultActions.js). */
+  body[data-printing="result"] * {
+    visibility: hidden;
+  }
+
+  body[data-printing="result"] .print-target,
+  body[data-printing="result"] .print-target * {
+    visibility: visible;
+  }
+
+  body[data-printing="result"] .print-target {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  .print-only {
+    display: block !important;
+  }
 }
 
 /* ---------- Trust labels: demo / verified / not yet verified (the words carry the meaning, the colour only helps) ---------- */
@@ -2394,4 +2415,22 @@ input[type="checkbox"] {
 
 .trust-note {
   max-width: 60ch;
+}
+
+/* ---------- Print and download for AI results ---------- */
+.print-only {
+  display: none;
+}
+
+.result-print-header {
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
 }

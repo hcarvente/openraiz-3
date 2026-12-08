@@ -49,7 +49,7 @@ async function CoachContent({ lang, searchParams }) {
           {dictionary.interview.listingMissing}
         </p>
       ) : null}
-      <InterviewCoach lang={lang} role={role} copy={dictionary.interview} />
+      <InterviewCoach lang={lang} role={role} copy={dictionary.interview} resultsCopy={dictionary.results} />
     </>
   );
 }

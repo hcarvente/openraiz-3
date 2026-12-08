@@ -5,12 +5,13 @@
 // builds the questions again from the category or the listing id, so only the answers are sent. The focus moves to each new
 // step and the results are announced politely (aria-live), so screen-reader users hear them.
 import { useEffect, useRef, useState } from "react";
+import ResultActions from "@/components/ResultActions";
 import { fill } from "@/lib/i18n/dictionaries";
 import { CATEGORIES, MAX_ANSWER_CHARS, MIN_ANSWER_CHARS, QUESTIONS_PER_INTERVIEW, buildQuestions } from "@/lib/interview/questions";
 
 const EMPTY = Array.from({ length: QUESTIONS_PER_INTERVIEW }, () => "");
 
-export default function InterviewCoach({ lang, role, copy }) {
+export default function InterviewCoach({ lang, role, copy, resultsCopy }) {
   const [categoryId, setCategoryId] = useState(role ? null : CATEGORIES[0].id);
   const [step, setStep] = useState(role ? 1 : 0); // 0 = choose, 1..3 = questions, 4 = results
   const [answers, setAnswers] = useState(EMPTY);
@@ -18,6 +19,7 @@ export default function InterviewCoach({ lang, role, copy }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const headingRef = useRef(null);
+  const resultsRef = useRef(null);
 
   const questions = role ? role.questions : buildQuestions({ lang, categoryId }) ?? [];
   const current = step - 1;
@@ -128,10 +130,27 @@ export default function InterviewCoach({ lang, role, copy }) {
   if (step === 4 && result) {
     const improvedNumber = result.improvedAnswer.questionNumber;
     return (
-      <div className="coach" aria-live="polite">
+      <div className="coach" aria-live="polite" ref={resultsRef}>
         <h2 ref={headingRef} tabIndex={-1} className="coach-title">
           {result.title}
         </h2>
+        <ResultActions
+          targetRef={resultsRef}
+          filePrefix="openraiz-interview-practice"
+          lang={lang}
+          copy={resultsCopy}
+          content={{
+            title: resultsCopy.coachTitle,
+            subtitle: role ? fill(copy.practicingFor, { title: role.title, organization: role.organization }) : result.title,
+            sections: [
+              { heading: resultsCopy.overallHeading, text: result.overall },
+              { heading: copy.strengthsHeading, items: result.strengths },
+              { heading: copy.improvementsHeading, items: result.improvements },
+              { heading: fill(copy.improvedHeading, { number: improvedNumber }), text: `${questions[improvedNumber - 1] ?? ""}\n\n${result.improvedAnswer.text}` },
+            ],
+            footer: copy.disclaimer,
+          }}
+        />
         <p>{result.overall}</p>
         {list(copy.strengthsHeading, result.strengths)}
         {list(copy.improvementsHeading, result.improvements)}

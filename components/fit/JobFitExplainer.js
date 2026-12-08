@@ -5,11 +5,12 @@
 // and information, not a decision. Nothing is stored. The words come in as `copy`; results are announced politely
 // (aria-live) so screen-reader users hear them.
 import { useEffect, useRef, useState } from "react";
+import ResultActions from "@/components/ResultActions";
 import { fill } from "@/lib/i18n/dictionaries";
 
 const MAX = 1000;
 
-export default function JobFitExplainer({ listingId, lang, copy }) {
+export default function JobFitExplainer({ listingId, listingTitle, lang, copy, resultsCopy }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -92,6 +93,23 @@ export default function JobFitExplainer({ listingId, lang, copy }) {
         {result ? (
           <>
             <h3 className="job-fit-title">{copy.resultsHeading}</h3>
+            <ResultActions
+              targetRef={resultRef}
+              filePrefix="openraiz-fit"
+              lang={lang}
+              copy={resultsCopy}
+              content={{
+                title: resultsCopy.fitTitle,
+                subtitle: listingTitle,
+                sections: [
+                  { heading: copy.strengthsHeading, items: result.strengths },
+                  { heading: copy.notEstablishedHeading, items: result.notEstablished },
+                  { heading: copy.questionsHeading, items: result.employerQuestions },
+                  { heading: copy.practiceHeading, items: result.practiceTopics },
+                ],
+                footer: copy.disclaimer,
+              }}
+            />
             {list(copy.strengthsHeading, result.strengths)}
             {list(copy.notEstablishedHeading, result.notEstablished, copy.notEstablishedHint)}
             {list(copy.questionsHeading, result.employerQuestions)}
