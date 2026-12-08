@@ -2,10 +2,11 @@
 
 // The Saved page: the listings on this visitor's private shortlist. The ids are read from this browser only. The public
 // list of listings (the same /api/opportunities that anyone can read) is fetched and the saved ones are picked out here,
-// so the server never learns which listings a visitor saved. It can be printed or downloaded as a text file; nothing is
+// so the server never learns which listings a visitor saved. It can be printed or downloaded as a PDF; nothing is
 // kept anywhere but this browser.
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { downloadPdf } from "@/lib/downloadPdf";
 import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
 import { fill } from "@/lib/i18n/dictionaries";
@@ -13,18 +14,23 @@ import { safeApplyLink } from "@/lib/opportunityDetail";
 import { translatedView } from "@/lib/translation";
 import { useShortlist } from "./useShortlist";
 
-// The plain-text copy a visitor can download: only what is already public about each listing.
-function buildText(items, lang, copy, card, origin) {
-  const lines = [copy.printTitle, "", copy.fileNote, ""];
+// The PDF copy a visitor can download: only what is already public about each listing.
+function buildBlocks(items, lang, copy, card, origin) {
+  const blocks = [
+    { style: "title", text: copy.printTitle },
+    { style: "meta", text: copy.fileNote },
+  ];
   for (const { o, view } of items) {
-    lines.push(view.text.title, `${copy.fileOrg}: ${o.organization}`);
-    lines.push(`${copy.fileDeadline}: ${o.deadline ? formatDate(o.deadline, lang) : card.rolling}`);
-    if (o.compensation) lines.push(`${copy.filePay}: ${o.compensation}`);
+    blocks.push({ style: "heading", text: view.text.title });
+    blocks.push({ style: "text", text: `${copy.fileOrg}: ${o.organization}` });
+    blocks.push({ style: "text", text: `${copy.fileDeadline}: ${o.deadline ? formatDate(o.deadline, lang) : card.rolling}` });
+    if (o.compensation) blocks.push({ style: "text", text: `${copy.filePay}: ${o.compensation}` });
     const apply = safeApplyLink(o.applyMethodType, o.applyMethodValue);
-    if (apply) lines.push(`${copy.fileApply}: ${apply.display}`);
-    lines.push(`${copy.fileLink}: ${origin}${localePath(lang, `/opportunities/${o.id}`)}`, "");
+    if (apply) blocks.push({ style: "text", text: `${copy.fileApply}: ${apply.display}`, link: apply.href });
+    const page = `${origin}${localePath(lang, `/opportunities/${o.id}`)}`;
+    blocks.push({ style: "text", text: `${copy.fileLink}: ${page}`, link: page });
   }
-  return lines.join("\n");
+  return blocks;
 }
 
 export default function SavedList({ lang, copy, card }) {
@@ -32,6 +38,7 @@ export default function SavedList({ lang, copy, card }) {
   const [all, setAll] = useState(null); // the public listings, once loaded
   const [failed, setFailed] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,14 +68,13 @@ export default function SavedList({ lang, copy, card }) {
   const items = ids.filter((id) => byId.has(id)).map((id) => ({ o: byId.get(id), view: translatedView(byId.get(id), lang) }));
   const missing = ids.length - items.length;
 
-  function download() {
-    const text = buildText(items, lang, copy, card, window.location.origin);
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "openraiz-shortlist.txt";
-    link.click();
-    URL.revokeObjectURL(url);
+  async function download() {
+    setPdfFailed(false);
+    try {
+      await downloadPdf(buildBlocks(items, lang, copy, card, window.location.origin), "openraiz-shortlist.pdf", lang);
+    } catch {
+      setPdfFailed(true);
+    }
   }
 
   if (items.length === 0) {
@@ -113,6 +119,11 @@ export default function SavedList({ lang, copy, card }) {
           </button>
         )}
       </div>
+      {pdfFailed ? (
+        <p className="state-message state-error no-print" role="alert">
+          {copy.pdfError}
+        </p>
+      ) : null}
       {missing > 0 ? <p className="page-note">{copy.unavailable}</p> : null}
       <ul className="saved-items">
         {items.map(({ o, view }) => {

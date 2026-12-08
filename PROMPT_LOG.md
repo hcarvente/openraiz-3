@@ -3914,3 +3914,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the new dates in a real browser; the print and download buttons in a browser (they go live with this push).
 - **Open:** `next build` showed a recommendation to run a Next.js security upgrade; not run (an earlier test of 16.5.1 is on branch `security-upgrade-check`, not merged).
+
+## Step 36 — Download as PDF
+
+- **Date:** 2026-12-08
+- **Previous commit:** `4a58c16` (demo deadlines), pushed; live permission checker 63 of 63.
+- **Decisions by the user:** asked how the print and download buttons could produce a PDF; approved: "Yes, replace the text download with PDF. And yes keep local, on localhost, to try, and then we commit and push"; later asked for two separate commits.
+- **What changed:** "Download as text" is now "Download PDF" on the Fit Explainer, the Interview Coach and the Saved page. The PDF is made in the visitor's browser with `jspdf` (new dependency, loaded only when the button is clicked); contents are as before and never include what the person typed. Layout and character handling are in `lib/pdfDocument.js`; links are clickable on the saved list. Print is unchanged. New EN/ES string: `pdfError` (in `results` and `saved`).
+- **Checks (Claude-verified):** tests, lint and build pass; local permission checker 62 of 62; a sample Spanish PDF made in Node was looked at (accents and layout correct).
+- **Limits:** the PDF's built-in font covers Western European characters; emoji are dropped and other alphabets show as "?". The PDF is not tagged for screen readers.
+- **Spanish for review (unreviewed by the user):** "Descargar PDF", "No pudimos crear el PDF. Usa Imprimir y elige «Guardar como PDF»."
+- **User-verified:** the user did not report on the PDF buttons.
+- **Not verified:** clicking Download PDF in a real browser or on a phone.
