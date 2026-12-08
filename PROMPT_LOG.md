@@ -3926,3 +3926,13 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **Spanish for review (unreviewed by the user):** "Descargar PDF", "No pudimos crear el PDF. Usa Imprimir y elige «Guardar como PDF»."
 - **User-verified:** the user did not report on the PDF buttons.
 - **Not verified:** clicking Download PDF in a real browser or on a phone.
+
+## Step 37 — Less repetitive Fit Explainer wording
+
+- **Date:** 2026-12-08
+- **Previous commit:** the PDF download (Step 36), not pushed.
+- **Decisions by the user:** while trying the Fit Explainer, reported that every "Not shown in what you wrote" bullet repeated that phrase and the "Things to practice" bullets kept saying "practice"; asked for this to be committed separately.
+- **What changed:** the AI instructions now ask for just the thing itself under "Not shown" and for practice items that start with other verbs; `validateOutput.js` also removes the repeated label if the AI adds it anyway. The rule against saying someone lacks something is unchanged.
+- **Checks (Claude-verified):** `npm test` 181 of 181, lint and build pass; one real local result each in English and Spanish had neither repetition.
+- **Limits:** the "practice" wording depends on the AI following instructions. The first Spanish call failed with a Gemini 503 and a retry worked.
+- **User-verified:** the user did not report on the new wording.
