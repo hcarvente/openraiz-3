@@ -4013,3 +4013,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the live site after this push; the card on a real phone; the Spanish wording.
 - **Left as is:** the card sits under the search box and above "Browse by type"; moving it lower is a one-line change if browsing should come first.
+
+## Step 43 — Spanish consistency fixes
+
+- **Date:** 2026-12-09
+- **Previous commit:** `ce5c593` (Interview Coach card), pushed and live.
+- **Decisions by the user:** "Skip the database change, do the Spanish review", then "Yes, commit and push the Spanish fixes".
+- **What changed:** a review of the 70 Spanish lines added or changed since the October review (all in `lib/i18n/dictionaries/es.js`) against the site's existing wording found 8 inconsistencies, all fixed: "postularse / postularte" (4 lines, a word the site did not use before) became "aplicar", as in the existing "Aplicar" button; "Listado de ejemplo" became "Anuncio de ejemplo" (a listing is an "anuncio" everywhere else); "añadir / añade" (2 lines) became "agregar / agrega" (as in the existing "agrega un correo"); "Sirve por unos 5 minutos" became "Funciona por unos 5 minutos". Only Spanish text changed.
+- **Checks (Claude-verified):** `npm test` 206 of 206 and lint pass (the dictionary tests check that English and Spanish have the same keys).
+- **Spanish for review (still unreviewed by the user):** the whole sheet of 70 lines, saved outside the repository as `spanish-review.md`; not all of it was reviewed by a native speaker.
+- **Left for the user to decide:** "Comentario del coach" (could be "Comentarios"); the sample answer's "en la despensa" / "at the pantry" (hints at a background; suggested removing it in both languages); "Cerrada" vs "Cerrado".
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** the Spanish by a native speaker; the live site after this push.
