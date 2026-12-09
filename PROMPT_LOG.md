@@ -3936,3 +3936,14 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **Checks (Claude-verified):** `npm test` 181 of 181, lint and build pass; one real local result each in English and Spanish had neither repetition.
 - **Limits:** the "practice" wording depends on the AI following instructions. The first Spanish call failed with a Gemini 503 and a retry worked.
 - **User-verified:** the user did not report on the new wording.
+
+## Step 38 — Next.js security upgrade (16.4.1 to 16.5.1)
+
+- **Date:** 2026-12-09
+- **Previous commit:** `7bea5b6` (Fit Explainer wording), pushed and live.
+- **Decisions by the user:** asked for the upgrade to be started in a separate copy of the project (2026-12-08); then "Yes, commit, merge and push the upgrade".
+- **What changed:** `next` and `eslint-config-next` pinned at 16.5.1 (they were 16.4.1), plus a non-forced `npm audit fix` for smaller packages; `package.json` and `package-lock.json` only, no app code. This clears the Next.js warning that `next build` printed and stopped on. It was done and tested in a separate git worktree on the branch `security-upgrade-dec8`.
+- **Checks (Claude-verified):** `npm test` 181 of 181, lint and production build pass with no upgrade warning; a headless Chrome run against the upgraded copy passed 70 of 70 checks (every public page in English and Spanish at desktop and phone width, axe, overflow, links, console errors, save and shortlist PDF, language switch, Fit Explainer and Coach with PDF, using the mock AI); 25 of 25 signed-in checks on the development database (sign-up, wrong code refused, new code accepted, posting, admin approval, messages, reports, sign-out), with the test accounts deleted afterwards.
+- **Left as is:** 8 `npm audit` findings remain in the login library (`@neondatabase/auth`, `better-auth`), `prisma` (via `effect`) and `zod`; npm offers no non-breaking fix. Whether each one applies to this app was not assessed.
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** the live site after this push (see the next entry or the push report); real AI calls on the upgraded copy (mock AI was used locally); a real emailed sign-up code.
