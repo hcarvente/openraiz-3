@@ -4037,3 +4037,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** the user added `GEMINI_MODEL` in Vercel and asked for a live test (the live site's model was not directly observable at the time).
 - **Not verified:** the fallback under a real Google outage (tested only with a fake client; one local Coach call was answered by a different model than the one requested, which suggests it ran but was not confirmed); whether the live deployment uses the new `GEMINI_MODEL` value; the effect on Gemini usage and the daily caps (a fallback try probably counts toward usage; caps unchanged).
 - **Not done:** a second provider (OpenAI); needs an API account and credit, planned for after the demo if wanted.
+
+## Step 45 — Clearer wording when a sign-up code fails
+
+- **Date:** 2026-12-09
+- **Previous commit:** `b58778d` (second-model fallback), pushed and live.
+- **Decisions by the user:** "Yes, make those wording changes and push them", after the sign-up code investigation below.
+- **What was found:** a user's friend (Gmail) reported on 2026-12-07 that the emailed code arrived already expired; that account (created 2026-12-07) never verified. On 2026-12-09 the same friend tried again and the live records showed: a code created 09:22:53 (Pacific), lifetime exactly 300 seconds, account verified at 09:23:08, i.e. 15 seconds later; the code record was then removed. So delivery to Gmail worked and the 5-minute lifetime is confirmed. The cause of the 2026-12-07 failure is **not established**: likely a newer code replaced the one he used (a sign-in attempt on an unverified account or "Send a new code" makes a new code), or that email was slow; a mistyped code shows the same message. Earlier accounts verified in 28–98 seconds (one in 550 seconds).
+- **What changed:** only wording, English and Spanish. The "wrong or expired" message and the "didn't get a code" hint now say that only the newest code works and older emails should be ignored (`auth.verify.codeWrong`, `auth.verify.resendHint` in `lib/i18n/dictionaries/en.js` and `es.js`). No logic changed.
+- **Checks (Claude-verified):** `npm test` 211 of 211 (including the check that English and Spanish have the same keys); lint passes.
+- **Spanish for review (unreviewed by the user):** both new sentences ("Solo funciona el código más reciente, así que ignora los correos anteriores." and "…usa el último correo o pide uno nuevo.").
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** that the new wording reduces confusion; the cause of the 2026-12-07 failure; a custom email provider (not set up; a school or work address could still be filtered on the shared sender); the live site after this push.
