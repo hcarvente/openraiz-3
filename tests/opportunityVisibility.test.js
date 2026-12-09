@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PUBLIC_WHERE, isPubliclyVisible } from "../lib/opportunityVisibility.js";
+import { PUBLIC_WHERE, isExpired, isPubliclyVisible, isPublicOpportunity, openListingsWhere } from "../lib/opportunityVisibility.js";
 import { serializePublicOpportunity, serializeOpportunity } from "../lib/serializeOpportunity.js";
 import { toPatchBody, toRequestBody, emptyOpportunityValues, parseSkillsText, valuesFromOpportunity } from "../lib/opportunityOptions.js";
 
@@ -59,4 +59,49 @@ test("the form carries the verified date: empty when none, sent only when set, a
   const after = valuesFromOpportunity({ verifiedAt: "2026-12-05" });
   assert.deepEqual(toPatchBody(after, { ...after, verifiedAt: "" }), { verifiedAt: null });
   assert.deepEqual(toPatchBody(after, { ...after }), {});
+});
+
+// ---- isPublicOpportunity(opportunity, today): the PRD's floor tests ----
+const live = { approvalStatus: "approved", status: "active" };
+
+test("shows an approved, active listing before its deadline", () => {
+  assert.equal(isPublicOpportunity({ ...live, deadline: "2026-12-10" }, "2026-12-01"), true);
+});
+
+test("hides a pending listing, even with a future deadline", () => {
+  assert.equal(isPublicOpportunity({ ...live, approvalStatus: "pending", deadline: "2026-12-10" }, "2026-12-01"), false);
+  assert.equal(isPublicOpportunity({ ...live, approvalStatus: "rejected" }, "2026-12-01"), false);
+});
+
+test("hides an expired listing", () => {
+  assert.equal(isPublicOpportunity({ ...live, deadline: "2026-11-10" }, "2026-11-11"), false);
+  assert.equal(isExpired({ deadline: "2026-11-10" }, "2026-11-11"), true);
+});
+
+test("keeps a rolling listing (no deadline) open", () => {
+  for (const deadline of [null, undefined, ""]) assert.equal(isPublicOpportunity({ ...live, deadline }, "2030-01-01"), true, String(deadline));
+});
+
+test("a deadline is inclusive: due today is still open", () => {
+  assert.equal(isPublicOpportunity({ ...live, deadline: "2026-12-01" }, "2026-12-01"), true);
+  assert.equal(isPublicOpportunity({ ...live, deadline: "2026-12-01" }, "2026-12-02"), false);
+});
+
+test("dates from the database (Date objects) and from the API (text) give the same answer", () => {
+  const asDate = { ...live, deadline: new Date("2026-11-10T00:00:00.000Z") };
+  assert.equal(isPublicOpportunity(asDate, "2026-11-11"), false);
+  assert.equal(isPublicOpportunity(asDate, "2026-11-10"), true);
+});
+
+test("an archived listing stays hidden and a filled one stays visible, as before", () => {
+  assert.equal(isPublicOpportunity({ ...live, status: "archived" }, "2026-12-01"), false);
+  assert.equal(isPublicOpportunity({ ...live, status: "filled" }, "2026-12-01"), true);
+  assert.equal(isPublicOpportunity(null, "2026-12-01"), false);
+});
+
+test("the database filter says the same thing: the public rule plus no deadline or one that has not passed", () => {
+  const where = openListingsWhere("2026-12-01");
+  assert.equal(where.approvalStatus, "approved");
+  assert.deepEqual(where.status, { not: "archived" });
+  assert.deepEqual(where.OR, [{ deadline: null }, { deadline: { gte: new Date("2026-12-01T00:00:00.000Z") } }]);
 });

@@ -12,7 +12,7 @@ import FilterChips from "@/components/FilterChips";
 import DeletedNotice from "@/components/DeletedNotice";
 import { prisma } from "@/lib/prisma";
 import { serializePublicOpportunity } from "@/lib/serializeOpportunity";
-import { PUBLIC_WHERE } from "@/lib/opportunityVisibility";
+import { openListingsWhere } from "@/lib/opportunityVisibility";
 import { searchableTranslation, translatedView } from "@/lib/translation";
 import { localePath } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
@@ -21,9 +21,8 @@ import {
   LOCATION_VALUES,
   RELEVANCE_VALUES,
   buildOrderBy,
-  buildWhere,
+  filterOpportunities,
   hasActiveFilters,
-  matchesQuery,
   parseSearchParams,
 } from "@/lib/opportunitySearch";
 
@@ -102,25 +101,22 @@ async function OpportunitiesContent({ lang, searchParams }) {
   let opportunities;
   let states;
   try {
-    const rows = await prisma.opportunity.findMany({
-      where: buildWhere(filters, PUBLIC_WHERE, today), // only approved, non-archived listings, plus the chosen filters
-      orderBy: buildOrderBy(filters.sort),
-    });
-    // The word search runs here, ignoring capitals and accents. The type, category and place names are searched too,
-    // in the visitor's language and in English.
-    opportunities = rows
-      .filter((row) =>
-        matchesQuery(row, filters.q, [
-          dictionary.card.types[row.type],
-          getDictionary("en").card.types[row.type],
-          dictionary.categories[row.category] ?? "",
-          ...searchableTranslation(row), // the approved translation, if there is one
-        ]),
-      )
-      .map(serializePublicOpportunity); // dates become "YYYY-MM-DD" strings
+    // Only approved, non-archived listings whose deadline has not passed come from the database.
+    const rows = await prisma.opportunity.findMany({ where: openListingsWhere(today), orderBy: buildOrderBy(filters.sort) });
+    // The chosen filters and the word search run here, in plain functions (lib/opportunitySearch.js), ignoring capitals
+    // and accents. The type, category and place names are searched too, in the visitor's language and in English.
+    opportunities = filterOpportunities(rows, filters, {
+      today,
+      extraTexts: (row) => [
+        dictionary.card.types[row.type],
+        getDictionary("en").card.types[row.type],
+        dictionary.categories[row.category] ?? "",
+        ...searchableTranslation(row), // the approved translation, if there is one
+      ],
+    }).map(serializePublicOpportunity); // dates become "YYYY-MM-DD" strings
     // The states shown in the State drop-down are the ones that appear in public listings.
     const stateRows = await prisma.opportunity.findMany({
-      where: PUBLIC_WHERE,
+      where: openListingsWhere(today),
       select: { state: true },
       distinct: ["state"],
       orderBy: { state: "asc" },

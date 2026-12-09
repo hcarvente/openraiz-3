@@ -43,3 +43,22 @@ test("what is stored holds ids only, as JSON", () => {
   assert.equal(serializeShortlist(["a", "b"]), '["a","b"]');
   assert.equal(serializeShortlist(["a", { title: "secret" }, "b c"]), '["a"]');
 });
+
+// ---- shortlistItems: the Saved page's list, with closed listings labelled ----
+import { shortlistItems } from "../lib/shortlist.js";
+const L = (id, o = {}) => ({ id, status: "active", deadline: null, ...o });
+
+test("keeps the saved order, drops repeated ids, and counts ids that no longer exist", () => {
+  const out = shortlistItems(["b", "a", "a", "gone"], [L("a"), L("b")], "2026-12-01");
+  assert.deepEqual(out.items.map((x) => x.listing.id), ["b", "a"]);
+  assert.equal(out.missing, 1);
+});
+
+test("labels a saved listing that is no longer open", () => {
+  const out = shortlistItems(["open", "rolling", "late", "filled"], [L("open", { deadline: "2026-12-10" }), L("rolling"), L("late", { deadline: "2026-11-30" }), L("filled", { status: "filled" })], "2026-12-01");
+  assert.deepEqual(out.items.map((x) => x.state), ["open", "open", "closed", "filled"]);
+});
+
+test("odd input never throws", () => {
+  assert.deepEqual(shortlistItems(undefined, undefined, "2026-12-01"), { items: [], missing: 0 });
+});

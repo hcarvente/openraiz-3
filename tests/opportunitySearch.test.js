@@ -7,7 +7,7 @@ import { es } from "../lib/i18n/dictionaries/es.js";
 import {
   MAX_QUERY_LENGTH,
   buildOrderBy,
-  buildWhere,
+  filterOpportunities,
   hasActiveFilters,
   matchesQuery,
   normalizeText,
@@ -38,19 +38,6 @@ test("good values are kept and bad or tampered values are ignored", () => {
 
 test("the search words are capped in length", () => {
   assert.equal(parseSearchParams({ q: "x".repeat(500) }).q.length, MAX_QUERY_LENGTH);
-});
-
-test("the database filter always keeps the public rule and adds only what was chosen", () => {
-  const publicWhere = { approvalStatus: "approved", status: { not: "archived" } };
-  assert.deepEqual(buildWhere(parseSearchParams({}), publicWhere, "2026-10-27"), publicWhere);
-  const where = buildWhere(parseSearchParams({ type: "job", location: "remote", paid: "yes", state: "CA", category: "Education", relevance: "welcomed" }), publicWhere, "2026-10-27");
-  assert.deepEqual(where, { approvalStatus: "approved", status: { not: "archived" }, type: "job", locationType: "remote", isPaid: true, state: { equals: "CA", mode: "insensitive" }, category: "Education", livedExperienceRelevance: "welcomed" });
-  const open = buildWhere(parseSearchParams({ open: "1" }), publicWhere, "2026-10-27");
-  assert.equal(open.approvalStatus, "approved"); // still approved only
-  assert.equal(open.status, "active"); // open means active, so archived stays out too
-  assert.deepEqual(open.OR, [{ deadline: null }, { deadline: { gte: new Date("2026-10-27T00:00:00.000Z") } }]);
-  // A tampered value cannot remove the public rule.
-  assert.equal(buildWhere(parseSearchParams({ approvalStatus: "pending", status: "archived" }), publicWhere, "2026-10-27").approvalStatus, "approved");
 });
 
 test("sorting: newest first by default, or nearest deadline first with no-deadline listings last", () => {
@@ -105,4 +92,60 @@ test("both languages have a name for every category", () => {
     assert.ok(es.categories[category], `Spanish is missing ${category}`);
   }
   assert.deepEqual(Object.keys(en.categories).sort(), [...CATEGORIES].sort());
+});
+
+// ---- filterOpportunities(opportunities, filters): the PRD's floor tests ----
+const mk = (id, o) => ({ id, type: "job", locationType: "remote", isPaid: true, state: "", category: "Education", livedExperienceRelevance: "welcomed", status: "active", deadline: null, title: id, ...o });
+const ids = (rows) => rows.map((r) => r.id);
+const none = parseSearchParams({});
+
+test("returns only paid listings when Paid is selected", () => {
+  const rows = [mk("paid", {}), mk("free", { isPaid: false })];
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ paid: "yes" }))), ["paid"]);
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ paid: "no" }))), ["free"]);
+});
+
+test("combines type, location and pay with AND logic", () => {
+  const rows = [
+    mk("match", { type: "fellowship" }),
+    mk("wrong-type", { type: "job" }),
+    mk("wrong-place", { type: "fellowship", locationType: "onsite" }),
+    mk("wrong-pay", { type: "fellowship", isPaid: false }),
+  ];
+  const f = parseSearchParams({ type: "fellowship", location: "remote", paid: "yes" });
+  assert.deepEqual(ids(filterOpportunities(rows, f)), ["match"]);
+});
+
+test("returns an empty list when nothing matches", () => {
+  const rows = [mk("a", { type: "job" }), mk("b", { type: "fellowship" })];
+  assert.deepEqual(filterOpportunities(rows, parseSearchParams({ type: "internship", location: "remote" })), []);
+});
+
+test("returns every listing, in the same order, when the filters are clear", () => {
+  const rows = [mk("c", {}), mk("a", {}), mk("b", {})];
+  assert.deepEqual(ids(filterOpportunities(rows, none)), ["c", "a", "b"]);
+});
+
+test("state ignores capitals; category and lived-experience level must match exactly", () => {
+  const rows = [mk("ca", { state: "CA" }), mk("ny", { state: "NY", category: "Health & Wellness", livedExperienceRelevance: "required" })];
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ state: "ca" }))), ["ca"]);
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ category: "Health & Wellness" }))), ["ny"]);
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ relevance: "required" }))), ["ny"]);
+});
+
+test("'only open now' drops filled and expired listings but keeps rolling ones", () => {
+  const rows = [mk("open", { deadline: "2026-12-10" }), mk("rolling", {}), mk("filled", { status: "filled" }), mk("late", { deadline: "2026-11-30" })];
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ open: "1" }), { today: "2026-12-01" })), ["open", "rolling"]);
+});
+
+test("the word search runs too, including the extra words given for each listing", () => {
+  const rows = [mk("a", { title: "Pasantía de salud" }), mk("b", { title: "Peer Mentor" })];
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ q: "pasantia" }))), ["a"]);
+  const extra = (row) => (row.id === "b" ? ["Internship"] : []);
+  assert.deepEqual(ids(filterOpportunities(rows, parseSearchParams({ q: "internship" }), { extraTexts: extra })), ["b"]);
+});
+
+test("odd input never throws", () => {
+  assert.deepEqual(filterOpportunities(undefined, none), []);
+  assert.deepEqual(filterOpportunities([mk("a", {})], undefined).length, 1);
 });

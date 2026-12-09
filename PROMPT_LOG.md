@@ -3960,3 +3960,20 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** the user saw the mock-up image only; they did not report on the live page or the hint.
 - **Not verified:** the live site with this change (not pushed); the hint on the admin form (English only; not opened); phone layout of the hint.
 - **Not done on purpose:** a separate plain-language requirements column (extra text, a second version to keep in step with the original, and more for posters to write); revisit if the user conversations show the wording confuses people.
+
+## Step 40 — Hide expired listings, floor tests, leaving note, closed labels on Saved, code lifetime
+
+- **Date:** 2026-12-09
+- **Previous commit:** `64521dc` ("Not provided" labels and the plain-language hint), pushed.
+- **Decisions by the user:** asked how many items fit before the 2026-12-10 feature deadline; chose to hide expired listings entirely (instead of listing them last as "Closed"), then "do items 1 through 5", then "commit and push".
+- **What changed:**
+  1. A listing whose deadline has passed (a deadline is inclusive; no deadline means rolling) is left out of the directory, the search, the state drop-down and `GET /api/opportunities`. A direct link still opens the page, marked "Deadline passed". `GET /api/opportunities?includeClosed=1` also returns them (they are just as public); only the Saved page uses it. Rules: `isExpired`, `isPublicOpportunity` and `openListingsWhere` in `lib/opportunityVisibility.js`.
+  2. `filterOpportunities` (PRD floor function) in `lib/opportunitySearch.js` now applies every chosen filter and the word search in code; the directory page uses it, and the old database `buildWhere` was removed (the database now only supplies the public, not-expired listings in order). Filled listings stay visible, as before.
+  3. A visible note under Apply: "This takes you to {site}, outside OpenRaiz. You apply on their site." (email listings: "This opens your email app…").
+  4. The Saved page shows listings that closed or were filled, with a "Closed" or "Filled" label (also in the PDF), using `shortlistItems` in `lib/shortlist.js`.
+  5. The verify page says the code works for about 5 minutes (the length Neon uses) and that a new one can be requested.
+- **Checks (Claude-verified):** `npm test` 206 of 206 (18 new tests, written first; all failed before the code); lint and production build pass; permission checker 62 of 62 locally; 264 directory filter combinations (types, places, pay, words, state, category, level, open now, sorting; English and Spanish) compared between the old code (live) and the new code gave identical listings in identical order except for "only open now", where the development copy of Peer Mentor is marked "filled" and the live one is active; a development listing was temporarily given a past deadline and 17 checks passed (hidden from directory, search and API, direct link still opens, Saved labels and PDF, verify text, both languages), then the deadline was restored; a headless-browser run passed 68 of 70, the 2 being one phone-size Fit Explainer call that got a 502 from a Gemini 503 (retry worked).
+- **Spanish for review (unreviewed by the user):** "Cerrada", `detail.leavingUrl`, `detail.leavingEmail`, and the longer verify-page intro.
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** the live site after this push; the note for a link listing in a real browser click; the Spanish wording.
+- **Data note:** the development copy of Peer Mentor has status "filled" (leftover test data); live is active.

@@ -157,6 +157,7 @@ async function Detail({ params }) {
               </span>
             </p>
           ) : null}
+          {apply ? <p className="page-note apply-note">{apply.kind === "email" ? d.leavingEmail : fill(d.leavingUrl, { site: apply.display })}</p> : null}
 
           {!plain.apply.provided ? <p className="page-note">{d.noApply}</p> : null}
 

@@ -7,6 +7,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { downloadPdf } from "@/lib/downloadPdf";
+import { todayLocalDate } from "@/lib/opportunityOptions";
+import { shortlistItems } from "@/lib/shortlist";
 import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
 import { fill } from "@/lib/i18n/dictionaries";
@@ -15,13 +17,17 @@ import { translatedView } from "@/lib/translation";
 import { useShortlist } from "./useShortlist";
 
 // The PDF copy a visitor can download: only what is already public about each listing.
+// "Closed" or "Filled" for a saved listing that is no longer open; nothing for an open one.
+const stateLabel = (state, copy, card) => (state === "closed" ? copy.closedLabel : state === "filled" ? card.statuses.filled : "");
+
 function buildBlocks(items, lang, copy, card, origin) {
   const blocks = [
     { style: "title", text: copy.printTitle },
     { style: "meta", text: copy.fileNote },
   ];
-  for (const { o, view } of items) {
+  for (const { o, view, state } of items) {
     blocks.push({ style: "heading", text: view.text.title });
+    if (stateLabel(state, copy, card)) blocks.push({ style: "text", text: stateLabel(state, copy, card) });
     blocks.push({ style: "text", text: `${copy.fileOrg}: ${o.organization}` });
     blocks.push({ style: "text", text: `${copy.fileDeadline}: ${o.deadline ? formatDate(o.deadline, lang) : card.rolling}` });
     if (o.compensation) blocks.push({ style: "text", text: `${copy.filePay}: ${o.compensation}` });
@@ -42,7 +48,7 @@ export default function SavedList({ lang, copy, card }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/opportunities")
+    fetch("/api/opportunities?includeClosed=1")
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("status"))))
       .then((rows) => {
         if (!cancelled) setAll(Array.isArray(rows) ? rows : []);
@@ -64,9 +70,9 @@ export default function SavedList({ lang, copy, card }) {
   }
   if (!ready || all === null) return <p className="state-message">{copy.loading}</p>;
 
-  const byId = new Map(all.map((o) => [o.id, o]));
-  const items = ids.filter((id) => byId.has(id)).map((id) => ({ o: byId.get(id), view: translatedView(byId.get(id), lang) }));
-  const missing = ids.length - items.length;
+  // Saved listings that closed or were filled are still shown, with a label (the list asks for closed ones too).
+  const { items: entries, missing } = shortlistItems(ids, all, todayLocalDate());
+  const items = entries.map(({ listing, state }) => ({ o: listing, state, view: translatedView(listing, lang) }));
 
   async function download() {
     setPdfFailed(false);
@@ -126,16 +132,21 @@ export default function SavedList({ lang, copy, card }) {
       ) : null}
       {missing > 0 ? <p className="page-note">{copy.unavailable}</p> : null}
       <ul className="saved-items">
-        {items.map(({ o, view }) => {
+        {items.map(({ o, view, state }) => {
           const apply = safeApplyLink(o.applyMethodType, o.applyMethodValue);
           return (
             <li key={o.id} className="saved-item">
+              {stateLabel(state, copy, card) ? (
+                <p>
+                  <span className="pill pill-status-filled">{stateLabel(state, copy, card)}</span>
+                </p>
+              ) : null}
               <h2 lang={view.langs.title}>
                 <Link href={localePath(lang, `/opportunities/${o.id}`)}>{view.text.title}</Link>
               </h2>
               <p lang={view.original}>{o.organization}</p>
               <p>
-                {card.types[o.type] ?? o.type} · {o.deadline ? `${card.applyBy} ${formatDate(o.deadline, lang)}` : card.rolling}
+                {card.types[o.type] ?? o.type} · {o.deadline ? `${state === "closed" ? card.deadlinePassed : card.applyBy} ${formatDate(o.deadline, lang)}` : card.rolling}
                 {o.compensation ? ` · ${o.compensation}` : ""}
               </p>
               {apply ? <p className="saved-apply">{apply.display}</p> : null}
