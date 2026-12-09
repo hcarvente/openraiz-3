@@ -224,7 +224,7 @@ export default function PostForm({
           <Field name="summary" label={copy.summary} hint={copy.summaryHint} wide error={err("summary")}>
             {(p) => <textarea rows={2} {...p} {...bind("summary")} maxLength={280} />}
           </Field>
-          <Field name="requirements" label={copy.requirements} wide error={err("requirements")}>
+          <Field name="requirements" label={copy.requirements} hint={copy.requirementsHint} wide error={err("requirements")}>
             {(p) => <textarea rows={4} {...p} {...bind("requirements")} maxLength={3000} />}
           </Field>
           <Field name="category" label={copy.category} error={err("category")}>

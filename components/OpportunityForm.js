@@ -344,7 +344,7 @@ export default function OpportunityForm({ mode = "create", opportunityId, initia
             name="requirements"
             label="Requirements"
             wide
-            hint="What a person needs to apply or take part."
+            hint="What a person needs to apply or take part. Use short, plain sentences, one requirement per line. Say what is required and what is only preferred, and leave out anything you do not require."
             error={fieldErrors.requirements}
           >
             {(p) => <textarea rows={4} {...p} {...bind("requirements")} maxLength={FIELD_LIMITS.requirements} />}

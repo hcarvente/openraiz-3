@@ -3947,3 +3947,16 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **Left as is:** 8 `npm audit` findings remain in the login library (`@neondatabase/auth`, `better-auth`), `prisma` (via `effect`) and `zod`; npm offers no non-breaking fix. Whether each one applies to this app was not assessed.
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the live site after this push (see the next entry or the push report); real AI calls on the upgraded copy (mock AI was used locally); a real emailed sign-up code.
+
+## Step 39 — "Not provided" labels and a plain-language hint
+
+- **Date:** 2026-12-09
+- **Previous commit:** `74fdfe4` (Next.js upgrade), pushed.
+- **Decisions by the user:** "Yes, start with the plain-language requirements" and asked for the extra test folders to be deleted; looked at a mock-up of a separate plain-language column, asked how it would add text and complexity, then: "Yes, drop the column, add the hint, and commit it". The column and its migration were therefore not built (nothing changed in either database).
+- **What changed:** the listing page now always shows Pay, Time commitment and Requirements, and says "Not provided" when a listing leaves one out (it used to hide the row or section); a listing with no valid way to apply says so. The rules are in `lib/plainLanguage.js` (`plainLanguageDetails`, one of the PRD's floor functions), written test-first (the 7 new tests failed before the module existed): blank text counts as missing, nothing is guessed from another field, and the application link is exactly what the safe-link rule allows. The requirements field on the posting form and the admin form now has a hint asking for short, plain sentences, one requirement per line, saying what is required and what is only preferred. New EN/ES strings: `detail.notProvided`, `detail.noApply`, `post.requirementsHint`.
+- **Other work in the session:** the two leftover upgrade test folders (`week7-security-upgrade`, `week7-upgrade-check`) and their branches were deleted.
+- **Checks (Claude-verified):** `npm test` 188 of 188, lint and production build pass; all 10 listing pages load in English and Spanish at desktop and phone width with no axe violations and no sideways scrolling; the signed-in checks on the development database (26 of 26, including that the hint shows on the posting form) passed and the test accounts were deleted.
+- **Spanish for review (unreviewed by the user):** "No indicado", "La organización no indicó cómo aplicar.", and the posting-form hint (usted).
+- **User-verified:** the user saw the mock-up image only; they did not report on the live page or the hint.
+- **Not verified:** the live site with this change (not pushed); the hint on the admin form (English only; not opened); phone layout of the hint.
+- **Not done on purpose:** a separate plain-language requirements column (extra text, a second version to keep in step with the original, and more for posters to write); revisit if the user conversations show the wording confuses people.

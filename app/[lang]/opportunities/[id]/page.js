@@ -18,6 +18,7 @@ import { formatDate } from "@/lib/formatDate";
 import { localePath } from "@/lib/i18n/config";
 import { fill, getDictionary } from "@/lib/i18n/dictionaries";
 import { isValidListingId, posterInfo, safeApplyLink } from "@/lib/opportunityDetail";
+import { plainLanguageDetails } from "@/lib/plainLanguage";
 import { PUBLIC_WHERE } from "@/lib/opportunityVisibility";
 import { prisma } from "@/lib/prisma";
 import { translatedView } from "@/lib/translation";
@@ -103,6 +104,7 @@ async function Detail({ params }) {
   const CONTENT_LANG = view.original;
   const poster = posterInfo(row, profile);
   const apply = safeApplyLink(o.applyMethodType, o.applyMethodValue);
+  const plain = plainLanguageDetails({ ...o, ...view.text }); // what the listing says, or "Not provided"; never a guess
   await connection(); // "today" changes, so this page is worked out for each visitor, never ahead of time
   const today = new Date().toISOString().slice(0, 10);
   const deadlinePassed = Boolean(o.deadline) && o.deadline < today;
@@ -156,6 +158,8 @@ async function Detail({ params }) {
             </p>
           ) : null}
 
+          {!plain.apply.provided ? <p className="page-note">{d.noApply}</p> : null}
+
           {!apply && o.applyMethodType === "platform" && o.status === "active" ? (
             <p>
               <a className="button button-primary" href="#contact-heading">
@@ -177,14 +181,16 @@ async function Detail({ params }) {
             </div>
           </section>
 
-          {view.text.requirements ? (
-            <section aria-labelledby="requirements">
-              <h2 id="requirements">{d.requirements}</h2>
+          <section aria-labelledby="requirements">
+            <h2 id="requirements">{d.requirements}</h2>
+            {plain.requirements.provided ? (
               <div className="detail-text" lang={view.langs.requirements}>
-                {view.text.requirements}
+                {plain.requirements.text}
               </div>
-            </section>
-          ) : null}
+            ) : (
+              <p className="detail-text">{d.notProvided}</p>
+            )}
+          </section>
 
           {o.skills.length > 0 ? (
             <section aria-labelledby="skills">
@@ -303,14 +309,8 @@ async function Detail({ params }) {
               ) : null}
             </Row>
             <Row label={d.type}>{card.types[o.type] ?? o.type}</Row>
-            <Row label={d.pay}>
-              <span lang={CONTENT_LANG}>{o.compensation}</span>
-            </Row>
-            {o.commitment ? (
-              <Row label={d.commitment}>
-                <span lang={CONTENT_LANG}>{o.commitment}</span>
-              </Row>
-            ) : null}
+            <Row label={d.pay}>{plain.pay.provided ? <span lang={CONTENT_LANG}>{plain.pay.text}</span> : d.notProvided}</Row>
+            <Row label={d.commitment}>{plain.commitment.provided ? <span lang={CONTENT_LANG}>{plain.commitment.text}</span> : d.notProvided}</Row>
             {o.category ? (
               <Row label={d.category}>{dictionary.categories[o.category] ?? o.category}</Row>
             ) : null}
