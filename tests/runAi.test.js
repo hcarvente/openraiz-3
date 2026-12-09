@@ -19,6 +19,9 @@ const validate = (text) => {
 const fakeClient = (interaction, seen = []) => ({ interactions: { create: async (body, options) => { seen.push({ body, options }); return interaction; } } });
 const done = (text) => ({ status: "completed", output_text: text, usage: { total_input_tokens: 11, total_output_tokens: 7, total_thought_tokens: 3 } });
 const logger = () => { const lines = []; return { lines, info: (...a) => lines.push(a.join(" ")), error: (...a) => lines.push(a.join(" ")) }; };
+const failing = (status, name = "X") => Object.assign(new Error("x"), { name, status });
+// A fake client that answers each call in order: an Error is thrown, anything else is returned.
+const scripted = (steps, seen = []) => ({ interactions: { create: async (body, options) => { seen.push({ model: body.model, timeout: options.timeout }); const step = steps[seen.length - 1]; if (step instanceof Error) throw step; return step; } } });
 const base = (extra = {}) => ({ route: "job_fit", key: "visitor", env: {}, burst: createBurstLimiter({ max: 5, windowMs: 60000, now: () => 0 }), incrementDaily: async () => 1, request, validate, mockReply: good, ...extra });
 
 test("callAi sends the rules apart from the data, caps the answer, never retries, and reports tokens", async () => {
@@ -104,4 +107,53 @@ test("mock modes work outside production and are ignored in production", async (
   const live = await runAi(base({ env: { AI_MODE: "ok", NODE_ENV: "production" }, client: real }));
   assert.deepEqual(live.body.result, { hello: "REAL" });
   assert.equal(typeof createMockCall("ok", good), "function");
+});
+
+const slow = { ...request, timeoutMs: 20_000 }; // a realistic time limit for the fallback tests
+
+test("when the first model is overloaded, a second model answers and the visitor sees a normal result", async () => {
+  const seen = [];
+  const out = await callAi(slow, scripted([failing(503), done('{"hello":"w"}')], seen), { env: {}, now: () => 0 });
+  assert.equal(seen.length, 2);
+  assert.notEqual(seen[0].model, seen[1].model);
+  assert.equal(out.model, seen[1].model); // the log names the model that actually answered
+  assert.equal(out.text, '{"hello":"w"}');
+});
+
+test("the second model is the other known one, and GEMINI_FALLBACK_MODEL can override it", async () => {
+  const run = async (env) => { const seen = []; await callAi(slow, scripted([failing(503), done("{}")], seen), { env, now: () => 0 }); return seen.map((x) => x.model); };
+  assert.deepEqual(await run({}), ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]);
+  assert.deepEqual(await run({ GEMINI_MODEL: "gemini-3.5-flash-lite" }), ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]);
+  assert.deepEqual(await run({ GEMINI_FALLBACK_MODEL: "custom-model" }), ["gemini-3.1-flash-lite", "custom-model"]);
+});
+
+test("it tries a second model only for a provider outage or an unusable answer, and never more than twice", async () => {
+  const tries = async (steps) => { const seen = []; try { await callAi(slow, scripted(steps, seen), { env: {}, now: () => 0 }); } catch { /* the failure itself is checked elsewhere */ } return seen.length; };
+  assert.equal(await tries([failing(500), failing(503)]), 2); // both down: stops after two, no loop
+  assert.equal(await tries([failing(503, "APIConnectionError"), done("{}")]), 2);
+  assert.equal(await tries([{ status: "incomplete", output_text: "{" }, done("{}")]), 2);
+  assert.equal(await tries([{ status: "completed", output_text: " " }, done("{}")]), 2);
+  assert.equal(await tries([failing(429, "RateLimitError")]), 1); // rate limit: retrying adds load, so no
+  for (const status of [400, 401, 403, 404]) assert.equal(await tries([failing(status)]), 1); // our setup problem, not an outage
+});
+
+test("when both models fail, the error is the last one, so the page shows the usual friendly message", async () => {
+  await assert.rejects(callAi(slow, scripted([failing(503), failing(500)]), { env: {}, now: () => 0 }), (e) => e.status === 500);
+  const log = logger();
+  const result = await runAi(base({ request: slow, client: scripted([failing(503), failing(503)]), log }));
+  assert.deepEqual(result, { status: 502, body: { error: "AI_UNAVAILABLE" } });
+});
+
+test("a timeout is not retried, and the second try only gets the time left in the original limit", async () => {
+  const seen = [];
+  await assert.rejects(callAi(slow, scripted([failing(undefined, "APIConnectionTimeoutError")], seen), { env: {}, now: () => 0 }));
+  assert.equal(seen.length, 1);
+  const later = []; let clock = 0;
+  const slowThenOk = { interactions: { create: async (body, options) => { later.push(options.timeout); if (later.length === 1) { clock += 3000; throw failing(503); } return done("{}"); } } };
+  await callAi({ ...request, timeoutMs: 10000 }, slowThenOk, { env: {}, now: () => clock });
+  assert.deepEqual(later, [10000, 7000]);
+  const none = []; let late = 0;
+  const tooLate = { interactions: { create: async (body, options) => { none.push(options.timeout); late += 9000; throw failing(503); } } };
+  await assert.rejects(callAi({ ...request, timeoutMs: 10000 }, tooLate, { env: {}, now: () => late }));
+  assert.equal(none.length, 1); // 1 s left is too little to try again
 });

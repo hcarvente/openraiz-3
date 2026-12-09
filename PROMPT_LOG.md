@@ -4025,3 +4025,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **Left for the user to decide:** "Comentario del coach" (could be "Comentarios"); the sample answer's "en la despensa" / "at the pantry" (hints at a background; suggested removing it in both languages); "Cerrada" vs "Cerrado".
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the Spanish by a native speaker; the live site after this push.
+
+## Step 44 — Second-model fallback for the AI features
+
+- **Date:** 2026-12-09
+- **Previous commit:** `7189658` (Spanish consistency fixes), pushed and live.
+- **Decisions by the user:** asked what to do about unreliable AI calls; asked whether ChatGPT should be the fallback; told that a ChatGPT subscription does not include API access and that a second provider was better left until after the demo; then "Build the Gemini fallback now" and "Yes, commit and push the fallback".
+- **Problem observed:** on 2026-12-09 about half of 6 live AI calls (and again in a repeat of 3) came back as "AI unavailable" (502): Google answering "high demand" for the model in use. The same happened on 2026-12-07. All 6 calls had worked an hour earlier.
+- **What changed (`lib/ai/aiClient.js`):** `callAi` now tries a second model once when the first fails with a provider error (5xx), a lost connection, or an unusable answer (cut off or empty). The second model is the other of the two measured ones (`gemini-3.1-flash-lite` / `gemini-3.5-flash-lite`), or `GEMINI_FALLBACK_MODEL` if set. It does not retry on a rate limit (429), a 4xx setup error, or a timeout; it tries at most twice; the second try gets only the time left in the original limit and is skipped if under 3 seconds remain. If both fail the visitor sees the same friendly message as before. The success log line already names the model that answered, so the live model can be read in Vercel logs ("AI call ok").
+- **Checks (Claude-verified):** 5 new tests in `tests/runAi.test.js` written first and seen failing, then passing; `npm test` 211 of 211; lint and build pass; on a local build, Fit Explainer (English and Spanish) and Coach (English) real calls worked.
+- **User-verified:** the user added `GEMINI_MODEL` in Vercel and asked for a live test (the live site's model was not directly observable at the time).
+- **Not verified:** the fallback under a real Google outage (tested only with a fake client; one local Coach call was answered by a different model than the one requested, which suggests it ran but was not confirmed); whether the live deployment uses the new `GEMINI_MODEL` value; the effect on Gemini usage and the daily caps (a fallback try probably counts toward usage; caps unchanged).
+- **Not done:** a second provider (OpenAI); needs an API account and credit, planned for after the demo if wanted.
