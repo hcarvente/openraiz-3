@@ -30,6 +30,32 @@ export default async function LandingPage({ params }) {
           <p className="hero-reassure">{t.reassure}</p>
         </section>
 
+        <section className="coach-card" aria-labelledby="coach-heading">
+          <div className="coach-copy">
+            <h2 id="coach-heading">{t.coachHeading}</h2>
+            <p>{t.coachText}</p>
+            <Link className="button button-primary" href={localePath(lang, "/interview")}>
+              {t.coachCta}
+            </Link>
+            <p className="coach-note">{t.coachNote}</p>
+          </div>
+          {/* A picture of what practice looks like. It repeats nothing a screen reader needs, so it is hidden from them. */}
+          <div className="coach-graphic" aria-hidden="true">
+            <p className="coach-bubble coach-bubble-question">
+              <span className="coach-who">{t.coachWhoQuestion}</span>
+              {t.coachQuestion}
+            </p>
+            <p className="coach-bubble coach-bubble-answer">
+              <span className="coach-who">{t.coachWhoAnswer}</span>
+              {t.coachAnswer}
+            </p>
+            <p className="coach-bubble coach-bubble-feedback">
+              <span className="coach-who">{t.coachWhoFeedback}</span>
+              {t.coachFeedback}
+            </p>
+          </div>
+        </section>
+
         <section className="tiles-card" aria-labelledby="browse-heading">
           <h2 id="browse-heading">{t.browseHeading}</h2>
           <CategoryTiles lang={lang} labels={dictionary.card.types} />

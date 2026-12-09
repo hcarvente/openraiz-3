@@ -4001,3 +4001,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** a real print dialog or printed page (the checks used the browser's print-mode rendering and PDF output), phone print dialogs, the live site after this push.
 - **Not done:** the PRD's "share" view; the page address already opens without sign-in.
+
+## Step 42 — Interview Coach card on the home page
+
+- **Date:** 2026-12-09
+- **Previous commit:** the print view (Step 41), not pushed until this step.
+- **Decisions by the user:** asked (2026-12-08) whether to highlight the Interview Coach more on the landing page with a graphic; agreed to the idea of a card directly under the search box; then "start with the print view, then the Coach card" and "commit as two commits and push".
+- **What changed:** a "Practice your next interview" card directly under the search box on the home page: a short description, a "Practice an interview" button to the Coach, the line "What you type is not saved." (the Coach page already says the same), and a picture of a practice exchange (a sample question, a sample answer and a line of coach feedback in chat bubbles, plain CSS, hidden from screen readers). Two columns on wide screens, stacked on phones. New EN/ES strings under `landing.coach*`. The sample answer is made-up text. The new style names are `coach-card`, `coach-bubble*`; an earlier draft reused the existing `.coach-question` class used by the Coach page, which silently gave the bubble that page's bold style, so the new names are separate.
+- **Checks (Claude-verified):** `npm test` 206 of 206, lint and build pass; the home page was checked at desktop, tablet and phone width in English and Spanish: no axe violations, no sideways scrolling, the button goes to `/en/interview` or `/es/interview`; looked at in screenshots; a headless-browser run over every public page passed 70 of 70 and the permission checker 62 of 62 locally.
+- **Spanish for review (unreviewed by the user):** all `landing.coach*` strings (tú).
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** the live site after this push; the card on a real phone; the Spanish wording.
+- **Left as is:** the card sits under the search box and above "Browse by type"; moving it lower is a one-line change if browsing should come first.

@@ -1418,6 +1418,7 @@ h2,
 }
 
 .hero-card,
+.coach-card,
 .tiles-card,
 .about-card {
   width: 100%;
@@ -1472,6 +1473,80 @@ h2,
 
 .tiles-card {
   padding: 1.5rem clamp(1.25rem, 4vw, 2rem) 1.75rem;
+}
+
+/* The Interview Coach card under the search box: what it does on one side, a picture of a practice exchange on the other. */
+.coach-card {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+@media (min-width: 48rem) {
+  .coach-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.coach-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.4rem;
+  color: var(--color-primary);
+}
+
+.coach-copy p {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+.coach-copy .coach-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.coach-graphic {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.coach-bubble {
+  max-width: 92%;
+  margin: 0;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  border-radius: 1.1rem;
+}
+
+.coach-who {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.coach-bubble-question {
+  justify-self: start;
+  background: var(--color-nav-bg);
+  border-bottom-left-radius: 0.3rem;
+}
+
+.coach-bubble-answer {
+  justify-self: end;
+  color: #fff;
+  background: var(--color-primary);
+  border-bottom-right-radius: 0.3rem;
+}
+
+.coach-bubble-feedback {
+  justify-self: start;
+  background: #e7f1ea;
+  border: 1px solid #cfe0d3;
+  border-bottom-left-radius: 0.3rem;
 }
 
 .tiles-card h2,
