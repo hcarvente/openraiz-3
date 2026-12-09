@@ -3977,3 +3977,27 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the live site after this push; the note for a link listing in a real browser click; the Spanish wording.
 - **Data note:** the development copy of Peer Mentor has status "filled" (leftover test data); live is active.
+
+## Step 41 — Print this listing
+
+- **Date:** 2026-12-09
+- **Previous commit:** `8735afb` (hide expired listings and related), pushed and live.
+- **Decisions by the user:** "Yes, start with the print view, then the Coach card", then "Yes, commit as two commits and push".
+- **What changed:** a "Print this listing" button next to Save on each listing page (`components/PrintListing.js`). On paper (print styles in `app/globals.css`) the header, footer, Save, back link, Apply button, Fit Explainer, message form and report link are hidden; the title, organization, status and trust labels, key details (placed first, in two columns), summary, requirements, skills and lived-experience text stay. A line at the top gives "Printed from OpenRaiz · date · page address", and the full application address is printed (the whole link, or the email address); on screen only the site name is shown. The browser prints, so "Save as PDF" works too. Nothing is sent or stored. New EN/ES strings: `detail.print`, `detail.printedFrom`, `detail.applyPrint`.
+- **Checks (Claude-verified):** `npm test` 206 of 206, lint and build pass; a headless Chrome in print mode checked 24 things on an email-apply and a link-apply listing in both languages (button present and calls the browser's print, header/footer/Save/form/report hidden, key details and requirements shown, source line, full apply address, Apply button hidden); the generated PDFs were looked at and each is one page at desktop and phone width.
+- **Spanish for review (unreviewed by the user):** "Imprimir este anuncio", "Impreso desde OpenRaiz", "Cómo aplicar:".
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** a real print dialog or printed page (the checks used the browser's print-mode rendering and PDF output), phone print dialogs, the live site after this push.
+- **Not done:** the PRD's "share" view; the page address already opens without sign-in.
+
+## Step 41 — Print this listing
+
+- **Date:** 2026-12-09
+- **Previous commit:** `8735afb` (hide expired listings and related), pushed and live.
+- **Decisions by the user:** "Yes, start with the print view, then the Coach card", then "Yes, commit as two commits and push".
+- **What changed:** a "Print this listing" button next to Save on each listing page (`components/PrintListing.js`). On paper (print styles in `app/globals.css`) the header, footer, Save, back link, Apply button, Fit Explainer, message form and report link are hidden; the title, organization, status and trust labels, key details (placed first, in two columns), summary, requirements, skills and lived-experience text stay. A line at the top gives "Printed from OpenRaiz · date · page address", and the full application address is printed (the whole link, or the email address); on screen only the site name is shown. The browser prints, so "Save as PDF" works too. Nothing is sent or stored. New EN/ES strings: `detail.print`, `detail.printedFrom`, `detail.applyPrint`.
+- **Checks (Claude-verified):** `npm test` 206 of 206, lint and build pass; a headless Chrome in print mode checked 24 things on an email-apply and a link-apply listing in both languages (button present and calls the browser's print, header/footer/Save/form/report hidden, key details and requirements shown, source line, full apply address, Apply button hidden); the generated PDFs were looked at and each is one page at desktop and phone width.
+- **Spanish for review (unreviewed by the user):** "Imprimir este anuncio", "Impreso desde OpenRaiz", "Cómo aplicar:".
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** a real print dialog or printed page (the checks used the browser's print-mode rendering and PDF output), phone print dialogs, the live site after this push.
+- **Not done:** the PRD's "share" view; the page address already opens without sign-in.

@@ -10,6 +10,7 @@ import { connection } from "next/server";
 import ContactForm from "@/components/contact/ContactForm";
 import ReportForm from "@/components/report/ReportForm";
 import JobFitExplainer from "@/components/fit/JobFitExplainer";
+import PrintListing from "@/components/PrintListing";
 import SaveButton from "@/components/shortlist/SaveButton";
 import TrustPill from "@/components/TrustPill";
 import { listingTrustState } from "@/lib/listingTrust";
@@ -116,7 +117,7 @@ async function Detail({ params }) {
 
   return (
     <article className="detail">
-      <p className="back-link">
+      <p className="back-link no-print">
         <Link href={localePath(lang, "/opportunities")}>{d.back}</Link>
       </p>
 
@@ -135,7 +136,7 @@ async function Detail({ params }) {
           <p className="page-note trust-note">{trust.state === "demo" ? dictionary.trust.demoNote : dictionary.trust.unverifiedNote}</p>
         ) : null}
         <p>
-          <SaveButton listingId={row.id} title={view.text.title} copy={dictionary.saved} />
+          <SaveButton listingId={row.id} title={view.text.title} copy={dictionary.saved} /> <PrintListing lang={lang} copy={d} />
         </p>
         {view.showNote ? <p className="page-note">{CONTENT_LANG === "es" ? d.spanishOnly : d.englishOnly}</p> : null}
       </header>
@@ -143,7 +144,12 @@ async function Detail({ params }) {
       <div className="detail-grid">
         <div className="detail-main">
           {apply ? (
-            <p>
+            <p className="print-only">
+              <strong>{d.applyPrint}</strong> <span lang={CONTENT_LANG}>{apply.kind === "email" ? apply.display : apply.href}</span>
+            </p>
+          ) : null}
+          {apply ? (
+            <p className="no-print">
               <a
                 className="button button-primary"
                 href={apply.href}
@@ -157,12 +163,12 @@ async function Detail({ params }) {
               </span>
             </p>
           ) : null}
-          {apply ? <p className="page-note apply-note">{apply.kind === "email" ? d.leavingEmail : fill(d.leavingUrl, { site: apply.display })}</p> : null}
+          {apply ? <p className="page-note apply-note no-print">{apply.kind === "email" ? d.leavingEmail : fill(d.leavingUrl, { site: apply.display })}</p> : null}
 
           {!plain.apply.provided ? <p className="page-note">{d.noApply}</p> : null}
 
           {!apply && o.applyMethodType === "platform" && o.status === "active" ? (
-            <p>
+            <p className="no-print">
               <a className="button button-primary" href="#contact-heading">
                 {dictionary.contact.jump}
               </a>
@@ -206,7 +212,7 @@ async function Detail({ params }) {
             </section>
           ) : null}
 
-          <section aria-labelledby="fit-heading" className="fit-section">
+          <section aria-labelledby="fit-heading" className="fit-section no-print">
             <h2 id="fit-heading">{dictionary.fit.heading}</h2>
             <JobFitExplainer listingId={row.id} listingTitle={view.text.title} lang={lang} copy={dictionary.fit} resultsCopy={dictionary.results} />
             <p className="fit-practice">
@@ -217,7 +223,7 @@ async function Detail({ params }) {
           </section>
 
           {o.applyMethodType === "platform" && o.status === "active" ? (
-            <section aria-labelledby="contact-heading">
+            <section aria-labelledby="contact-heading" className="no-print">
               <h2 id="contact-heading">{dictionary.contact.heading}</h2>
               {!current ? (
                 <p>
@@ -249,7 +255,7 @@ async function Detail({ params }) {
             </section>
           ) : null}
 
-          <section aria-labelledby="report-heading" className="report-section">
+          <section aria-labelledby="report-heading" className="report-section no-print">
             <details>
               <summary id="report-heading">{dictionary.report.heading}</summary>
               {!current ? (
