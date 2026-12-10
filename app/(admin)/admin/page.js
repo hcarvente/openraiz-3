@@ -9,6 +9,8 @@ import AdminNav from "@/components/admin/AdminNav";
 import { dailyCapFor, isAiEnabled } from "@/lib/ai/limits";
 import { agoLabel, listingState, meterPercent, meterState, waitedLabel } from "@/lib/adminStats";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { listingsDueForRecheck, STALE_AFTER_DAYS } from "@/lib/listingRecheck";
+import { openListingsWhere } from "@/lib/opportunityVisibility";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Admin dashboard | OpenRaiz" };
@@ -29,7 +31,8 @@ async function Dashboard() {
 
   let data;
   try {
-    const [pending, live, rejected, withdrawn, drafts, openReports, messagesWeek, queue, reports, recent, usage] = await Promise.all([
+    const todayText = now.toISOString().slice(0, 10);
+    const [pending, live, rejected, withdrawn, drafts, openReports, messagesWeek, queue, reports, recent, usage, checkable] = await Promise.all([
       prisma.opportunity.count({ where: { approvalStatus: "pending", status: { not: "archived" } } }),
       prisma.opportunity.count({ where: { approvalStatus: "approved", status: { not: "archived" } } }),
       prisma.opportunity.count({ where: { approvalStatus: "rejected", status: { not: "archived" } } }),
@@ -55,8 +58,13 @@ async function Dashboard() {
         select: { id: true, title: true, type: true, organization: true, createdAt: true, approvalStatus: true, status: true },
       }),
       prisma.aiUsage.findMany({ where: { day: today }, select: { route: true, count: true } }),
+      // Real (not demo) listings the public can see: the ones whose last check may be missing or too old.
+      prisma.opportunity.findMany({
+        where: { ...openListingsWhere(todayText), isDemo: false },
+        select: { id: true, title: true, organization: true, isDemo: true, verifiedAt: true, approvalStatus: true, status: true, deadline: true },
+      }),
     ]);
-    data = { pending, live, rejected, withdrawn, drafts, openReports, messagesWeek, queue, reports, recent, usage };
+    data = { pending, live, rejected, withdrawn, drafts, openReports, messagesWeek, queue, reports, recent, usage, due: listingsDueForRecheck(checkable, todayText) };
   } catch (error) {
     console.error("Admin dashboard could not load:", error?.name, error?.code);
     return (
@@ -157,6 +165,31 @@ async function Dashboard() {
                 </li>
               ))}
             </ul>
+          )}
+        </section>
+
+        <section className="dash-panel" aria-labelledby="recheck-heading">
+          <div className="dash-panel-head">
+            <h2 id="recheck-heading">Due for re-check</h2>
+            <span className="dash-total">{data.due.length} to check</span>
+          </div>
+          {data.due.length === 0 ? (
+            <p className="state-message">Every real listing has been checked in the last {STALE_AFTER_DAYS} days. Demo listings are not counted.</p>
+          ) : (
+            <>
+              <ul className="dash-list">
+                {data.due.slice(0, 8).map((row) => (
+                  <li key={row.id}>
+                    <Link href={`/admin/opportunities/${row.id}/edit`}>{row.title}</Link>
+                    <span>
+                      {row.organization} · {row.reason === "never" ? "Never checked" : `Last checked ${row.daysSince} days ago`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {data.due.length > 8 ? <p className="dash-note">And {data.due.length - 8} more.</p> : null}
+              <p className="dash-note">Check each one against its source, then open it and choose &ldquo;Mark verified today&rdquo;.</p>
+            </>
           )}
         </section>
 
