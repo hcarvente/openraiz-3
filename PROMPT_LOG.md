@@ -4082,3 +4082,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **Checks (Claude-verified):** 5 new tests written first and seen failing (due, not due, the exact 90-day boundary, demo and non-public listings skipped, ordering, Date or text input, bad dates, no usable "today"); `npm test` 222 of 222 (with Step 49), lint and build pass; in a real browser as a throwaway dev admin, three dev listings temporarily changed to real, never-checked / stale / recent: the panel listed the first two in the right order, left out the recent and the demo one, showed "2 to check", linked to the edit pages, had no accessibility violations, and after "Mark verified today" plus Save the listing left the list. The temporary changes and the throwaway account were removed (dev database back to 10 demo listings, 0 leftover QA users). Permission checker 62 of 62 and browser suite 70 of 70 locally.
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the panel on the live site (an admin sign-in there was not tested); it will show "Every real listing has been checked…" until real listings exist, since all 10 are demo.
+
+## Step 49 — Feedback link in the footer
+
+- **Date:** 2026-12-09
+- **Previous commit:** Step 48 (Due for re-check list), pushed together with this one.
+- **Decisions by the user:** "Build the due for recheck and footer feedback link (how should I collect this information?)", then "Commit as two commits, log, and push and run live checks". Claude recommended a Google Form linked from the footer (nothing typed on OpenRaiz is stored, free, works without sign-in); the user has not yet said they made the form.
+- **What changed:** a footer link ("Share feedback" / "Danos tu opinión") to an outside form. The address comes from the `FEEDBACK_URL` setting (`lib/feedbackLink.js`, `components/SiteFooter.js`), so it can be added in Vercel without code; with no setting, or one that is not a plain `https` address, no link is shown. It opens in a new tab (`rel="noopener noreferrer"`) with a hidden note for screen readers that it is another site. New EN/ES strings `common.feedback`, `common.feedbackNote`.
+- **Checks (Claude-verified):** 2 new tests written first (no link unless safe; http, javascript:, data:, mailto:, relative and malformed addresses refused); `npm test` 222 of 222, lint and build pass; in a real browser in English and Spanish: link shown with the setting, absent without it, opens safely, no accessibility violations (looked at a screenshot).
+- **Spanish for review (unreviewed by the user):** "Danos tu opinión", "(abre un formulario en otro sitio, en una pestaña nueva)".
+- **User-verified:** nothing in this entry was itemized as checked by the user.
+- **Not verified:** the link on the live site with a real form (the setting is not set yet, so the live footer is expected to show no link); the form itself does not exist yet.
+- **Still the user's step:** make the form (no required email, a "don't share private details" note), then add `FEEDBACK_URL` in Vercel (Production, no quotes) and redeploy.
