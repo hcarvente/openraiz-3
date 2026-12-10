@@ -4104,3 +4104,13 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **What this means (Claude's reading):** the free tier has lower request limits, so some AI calls could be refused if many people use it at once (for example on demo day; keep the saved PDF backups), and Google's free-tier terms allow it to use what is sent to improve its products, so "nothing leaves the site" is not exact. A privacy page after the demo should say so. If billing is turned on later, set a budget alert at the same time.
 - **Not verified:** the free-tier privacy terms were stated from general knowledge, not re-read from Google's current page.
 - **Still open, the user's side:** feedback form and `FEEDBACK_URL`; 3 or more user conversations; real listings; saved PDF backups; native-speaker Spanish review; optional custom sign-up email provider.
+
+## Step 51 — Custom domain openraiz.com
+
+- **Date:** 2026-12-09
+- **Previous commit:** `1d62a25` (Step 50 log), pushed.
+- **Decisions by the user:** the user bought openraiz.com at Squarespace and asked to add it to the app. No code changed; the setup was done in Vercel (Settings → Domains) and Squarespace (DNS settings): the four default Squarespace A records for `@`, the Squarespace `www` CNAME and the HTTPS record were removed, and Vercel's A record and `www` CNAME were added. Nameservers were left with Squarespace.
+- **Claude-verified (from outside, on `https://www.openraiz.com`):** public DNS (Google 8.8.8.8, Cloudflare 1.1.1.1) points both names at Vercel; HTTPS certificate valid on both (the `www` one took about 5 minutes after Vercel showed "valid"); `openraiz.com` redirects to `www.openraiz.com` (the main address), `http://` redirects to `https://`; permission checker 63 of 63; crawl of 90 page visits clean; `openraiz-3.vercel.app` still works. The code has no hard-coded site address.
+- **User-verified:** Vercel showed the domain as valid; the site loads on the user's phone on mobile data; signing in on the new domain first failed, and the user fixed it by adding the new domain to the allowed domains in the Neon Auth settings, after which it worked. The user's computer showed the old Squarespace "under construction" page for a while: a local DNS or browser cache, since public DNS was already correct.
+- **Not verified:** sign-up codes arriving from the new domain; printing from the new domain.
+- **Fallback for 2026-12-17:** `https://openraiz-3.vercel.app` stays working.
