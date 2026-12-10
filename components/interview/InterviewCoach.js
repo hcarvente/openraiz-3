@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import ResultActions from "@/components/ResultActions";
 import { fill } from "@/lib/i18n/dictionaries";
+import { looksLikeRealText } from "@/lib/textQuality";
 import { CATEGORIES, MAX_ANSWER_CHARS, MIN_ANSWER_CHARS, QUESTIONS_PER_INTERVIEW, buildQuestions } from "@/lib/interview/questions";
 
 const EMPTY = Array.from({ length: QUESTIONS_PER_INTERVIEW }, () => "");
@@ -77,6 +78,11 @@ export default function InterviewCoach({ lang, role, copy, resultsCopy }) {
   function next() {
     if (length < MIN_ANSWER_CHARS) {
       setError(copy.errors.tooShort);
+      return;
+    }
+    // Tell them now, on this question, rather than after all three are written. The server checks again.
+    if (!looksLikeRealText(text)) {
+      setError(copy.errors.notReal);
       return;
     }
     if (step < QUESTIONS_PER_INTERVIEW) setStep(step + 1);
