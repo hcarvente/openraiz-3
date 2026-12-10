@@ -4094,3 +4094,13 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** nothing in this entry was itemized as checked by the user.
 - **Not verified:** the link on the live site with a real form (the setting is not set yet, so the live footer is expected to show no link); the form itself does not exist yet.
 - **Still the user's step:** make the form (no required email, a "don't share private details" note), then add `FEEDBACK_URL` in Vercel (Production, no quotes) and redeploy.
+
+## Step 50 — Vercel and Google checks confirmed by the user
+
+- **Date:** 2026-12-09
+- **Previous commit:** `e2e64e4` (feedback link), pushed and live.
+- **Decisions by the user:** the user checked the two items left open in Step 47 and reported the results below. No code changed in this step.
+- **User-verified:** `ADMIN_EMAILS` exists in Vercel, and it is the account the user signs in with to reach the admin dashboard (Claude did not read the value). In Google AI Studio the Gemini key's plan reads "Set up billing - free tier", so billing is not set up and Google cannot charge for it; a budget alert therefore has nothing to watch and was not created.
+- **What this means (Claude's reading):** the free tier has lower request limits, so some AI calls could be refused if many people use it at once (for example on demo day; keep the saved PDF backups), and Google's free-tier terms allow it to use what is sent to improve its products, so "nothing leaves the site" is not exact. A privacy page after the demo should say so. If billing is turned on later, set a budget alert at the same time.
+- **Not verified:** the free-tier privacy terms were stated from general knowledge, not re-read from Google's current page.
+- **Still open, the user's side:** feedback form and `FEEDBACK_URL`; 3 or more user conversations; real listings; saved PDF backups; native-speaker Spanish review; optional custom sign-up email provider.
