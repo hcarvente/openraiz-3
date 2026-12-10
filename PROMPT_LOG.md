@@ -4114,3 +4114,15 @@ Plan: `~/.claude/plans/pasted-content-id-cefb-openraiz-week-delegated-sunbeam.md
 - **User-verified:** Vercel showed the domain as valid; the site loads on the user's phone on mobile data; signing in on the new domain first failed, and the user fixed it by adding the new domain to the allowed domains in the Neon Auth settings, after which it worked. The user's computer showed the old Squarespace "under construction" page for a while: a local DNS or browser cache, since public DNS was already correct.
 - **Not verified:** sign-up codes arriving from the new domain; printing from the new domain.
 - **Fallback for 2026-12-17:** `https://openraiz-3.vercel.app` stays working.
+
+## Step 52 — Feedback form made and the footer link switched on
+
+- **Date:** 2026-12-10
+- **Previous commit:** `d2e0db4` (Step 51 log), pushed.
+- **Decisions by the user:** the user asked what the Google Form should ask, asked for a header graphic and the Spanish for the questions, then made the form, added `FEEDBACK_URL` in Vercel (plain, not marked Sensitive, since the link is public in the footer) and redeployed. No code changed in this step; the footer link built in Step 49 is now on.
+- **Claude-made (not committed to the repo):** a 1600 × 400 header image in the site's colors and heading style (`/private/tmp/claude-501/s/014804925453/scratchpad/graphic/openraiz-form-header.png`), the form's question list in English and Spanish (tú), and the form's settings advice (no email collection, no one-response limit, no sign-in, linked to Google Sheets). The two AI tools are named in the form by the site's own page headings ("See how your experience fits" / "Mira cómo encaja tu experiencia", "Practice an interview" / "Practica una entrevista"); Claude first used the wrong names and corrected them.
+- **Claude-verified (live):** the footer shows "Share feedback" (English) and "Danos tu opinión" (Spanish) with the hidden new-tab note, on `https://www.openraiz.com` and `https://openraiz-3.vercel.app`, pointing to `https://forms.gle/NoJ3zwgve9JP9QKU8`; the link opens in a new tab with `rel="noopener noreferrer"`; the form loads without signing in and its title reads "OpenRaiz feedback / Opinión sobre OpenRaiz". Right after the redeploy the plain address served an old cached page for a short while.
+- **Spanish for review (unreviewed):** the footer strings and the whole form were added to `/Users/hernancarvente/Next_Chapter_HCM/openraiz-3-learning/spanish-review.md` (outside the repo, 160 lines now). Open question there: "postularías" versus "aplicarías" or "solicitarías".
+- **User-verified:** nothing in this entry was itemized as checked by the user beyond creating the form and setting the variable.
+- **Not verified:** that a submitted answer arrives in the linked Google Sheet (the user should send a test answer and delete the test row); the form's settings as the user set them (not seen); the form on a phone.
+- **Still open, the user's side:** a sign-up test with a new email on the new domain; 3 or more user conversations; real listings (10 demo, 20 target); saved PDF backups for 2026-12-17; native-speaker Spanish review.
