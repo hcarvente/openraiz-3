@@ -17,6 +17,16 @@ enum OpportunityType {
   internship
   fellowship
   volunteer
+  workshop
+  event // shown as "Event / meetup"
+  resource
+}
+
+// Who may see a listing: only "approved" ones are public. New posts from people start as "pending".
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
 }
 
 enum LivedExperienceRelevance {
@@ -44,6 +54,14 @@ enum LocationType {
 enum ApplyMethodType {
   url
   email
+  platform // people contact the poster through OpenRaiz (step P4); no link or email is shown
+}
+
+// Where the translated text of a listing stands. Only "approved" translations are shown as normal text.
+enum TranslationStatus {
+  none
+  ai_draft
+  approved
 }
 
 model Opportunity {
@@ -80,7 +98,111 @@ model Opportunity {
   // see PROMPT_LOG.md (Step 2.5) for how that will be verified before any import.
   lastUpdated DateTime @updatedAt @db.Date
 
+  // The date a person last checked this listing against its source (empty = never verified). Set by hand in the admin
+  // forms; not the same as lastUpdated, which changes whenever any field is saved.
+  verifiedAt DateTime? @db.Date
+
+  // True for the fictional sample listings (placeholder organizations and links). They are shown with a "Demo listing" label.
+  isDemo Boolean @default(false)
+
   // Original `applyMethod` object, flattened.
   applyMethodType  ApplyMethodType
   applyMethodValue String
+
+  summary      String? // a short blurb for cards and search (up to 280 characters)
+  requirements String?
+  skills       String[]
+  category     String? // one of the categories in lib/opportunityTaxonomy.js
+  commitment   String? // for example "4 hours a week"
+  eventDate    DateTime? @db.Date // workshops and events only
+
+  // The title, summary, description and requirements above are written in `originalLang` ("en" or "es").
+  // The *Tr columns hold the same text in the other language, once someone has translated it.
+  originalLang      String            @default("en")
+  titleTr           String?
+  summaryTr         String?
+  descriptionTr     String?
+  requirementsTr    String?
+  translationStatus TranslationStatus @default(none)
+
+  approvalStatus  ApprovalStatus @default(pending) // safe default: not public until approved
+  rejectionReason String?
+  ownerUserId     String? // the poster's Neon Auth user id; empty means OpenRaiz itself
+
+  @@index([approvalStatus, status])
+  @@index([ownerUserId])
+
+  messages ContactMessage[]
+  reports  ListingReport[]
+}
+
+enum ProfileRole {
+  individual
+  organization
+}
+
+// One row per signed-in account (Neon Auth user). Admin is NOT stored here: it is worked out from ADMIN_EMAILS.
+model Profile {
+  id          String      @id @default(cuid())
+  userId      String      @unique // the Neon Auth user id (neon_auth.user.id)
+  role        ProfileRole
+  displayName String
+  orgName     String? // set when role is organization
+  createdAt   DateTime    @default(now())
+}
+
+// A message a signed-in person sent to the poster of a listing that uses "contact through OpenRaiz". The sender's name and
+// kind of account are copied here when it is sent. `contact` is whatever the sender chose to share so the poster can reply
+// outside OpenRaiz (there is no email or in-app reply yet).
+model ContactMessage {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  senderUserId  String
+  senderName    String
+  senderRole    ProfileRole
+  contact       String?
+  body          String
+  createdAt     DateTime    @default(now())
+
+  @@index([opportunityId, createdAt])
+  @@index([senderUserId, createdAt])
+}
+
+enum ReportReason {
+  scam_or_payment // asks for money, or looks like a scam
+  unsafe
+  misleading
+  discriminatory
+  spam
+  other
+}
+
+// A report from a signed-in person that a public listing worries them. The admin reads it at /admin/reports and marks it
+// handled (`resolvedAt`). The reporter's name is copied here when it is sent.
+model ListingReport {
+  id             String       @id @default(cuid())
+  opportunityId  String
+  opportunity    Opportunity  @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  reporterUserId String
+  reporterName   String
+  reason         ReportReason
+  note           String?
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  @@index([opportunityId, createdAt])
+  @@index([reporterUserId, createdAt])
+  @@index([resolvedAt])
+}
+
+// How many AI calls were made per day and per feature (job_fit, interview, translate), for the daily limits in lib/ai/limits.js.
+// Only counts are stored: never the text a visitor typed or anything the AI answered.
+model AiUsage {
+  id    String   @id @default(cuid())
+  day   DateTime @db.Date
+  route String
+  count Int      @default(0)
+
+  @@unique([day, route])
 }

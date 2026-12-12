@@ -6,22 +6,17 @@
 // with calendar dates as "YYYY-MM-DD" strings. `today` is also "YYYY-MM-DD"; it is passed
 // in (not read from the clock here) so the card always renders the same output for the same props.
 //
-// `showAdminActions` adds the Edit link and the Delete button. There is no sign-in yet, so it is off by default; the
-// homepage turns it on for the local development demo. Leave it off (or guard it) wherever the cards are shown to the public.
+// `showAdminActions` adds the Edit link and the Delete button. It is off by default and no public page turns it on:
+// the admin routes and write APIs are locked to admins, and a signed-in admin view will turn it on later.
 import Link from "next/link";
 import DeleteOpportunityButton from "@/components/DeleteOpportunityButton";
-
-const TYPE_LABELS = { job: "Job", internship: "Internship", fellowship: "Fellowship", volunteer: "Volunteer" };
-const STATUS_LABELS = { active: "Active", filled: "Filled", archived: "Archived" };
-const RELEVANCE_LABELS = { required: "Required", preferred: "Preferred", welcomed: "Welcomed", relevant: "Relevant" };
-const LOCATION_LABELS = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
-
-// "2026-12-15" -> "Dec 15, 2026". Always in UTC, so the calendar day never shifts with the viewer's time zone.
-function formatDate(isoDate) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
-    new Date(isoDate),
-  );
-}
+import SaveButton from "@/components/shortlist/SaveButton";
+import TrustPill from "@/components/TrustPill";
+import TypeIcon from "@/components/TypeIcon";
+import { formatDate } from "@/lib/formatDate";
+import { localePath } from "@/lib/i18n/config";
+import { fill, getDictionary } from "@/lib/i18n/dictionaries";
+import { translatedView } from "@/lib/translation";
 
 function Icon({ size = 16, children }) {
   return (
@@ -42,21 +37,16 @@ function Icon({ size = 16, children }) {
   );
 }
 
-const BriefcaseShapes = (
-  <>
-    <rect x="3" y="7" width="18" height="13" rx="2" />
-    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
-    <path d="M3 13h18" />
-  </>
-);
-
-export default function OpportunityCard({ opportunity, today, showAdminActions = false }) {
-  const typeLabel = TYPE_LABELS[opportunity.type] ?? opportunity.type;
-  const statusLabel = STATUS_LABELS[opportunity.status] ?? opportunity.status;
-  const relevanceLabel = RELEVANCE_LABELS[opportunity.livedExperienceRelevance] ?? opportunity.livedExperienceRelevance;
+export default function OpportunityCard({ opportunity, today, lang = "en", showAdminActions = false }) {
+  const t = getDictionary(lang).card;
+  const savedCopy = getDictionary(lang).saved;
+  const view = translatedView(opportunity, lang); // the original, or its approved translation
+  const typeLabel = t.types[opportunity.type] ?? opportunity.type;
+  const statusLabel = t.statuses[opportunity.status] ?? opportunity.status;
+  const relevanceLabel = t.relevance[opportunity.livedExperienceRelevance] ?? opportunity.livedExperienceRelevance;
 
   // Remote shows just "Remote"; hybrid / on-site add the place when we have one.
-  const arrangement = LOCATION_LABELS[opportunity.locationType] ?? opportunity.locationType;
+  const arrangement = t.locations[opportunity.locationType] ?? opportunity.locationType;
   const place = [opportunity.city, opportunity.state].filter(Boolean).join(", ");
   const location = opportunity.locationType === "remote" || !place ? arrangement : `${arrangement} · ${place}`;
 
@@ -68,11 +58,17 @@ export default function OpportunityCard({ opportunity, today, showAdminActions =
     <article className="opportunity-card">
       <div className="card-top">
         <span className="card-badge">
-          <Icon size={22}>{BriefcaseShapes}</Icon>
+          <TypeIcon type={opportunity.type} size={22} />
         </span>
         <div className="card-heading">
-          <h2 className="card-title">{opportunity.title}</h2>
-          <p className="card-org">{opportunity.organization}</p>
+          <h2 className="card-title">
+            <Link href={localePath(lang, `/opportunities/${opportunity.id}`)} lang={view.langs.title}>
+              {view.text.title}
+            </Link>
+          </h2>
+          <p className="card-org" lang={view.original}>
+            {opportunity.organization}
+          </p>
         </div>
         <p className={`card-deadline${deadlinePassed ? " is-past" : ""}`}>
           <Icon>
@@ -81,18 +77,18 @@ export default function OpportunityCard({ opportunity, today, showAdminActions =
           </Icon>
           {hasDeadline ? (
             <span>
-              {deadlinePassed ? "Deadline passed " : "Apply by "}
-              <time dateTime={opportunity.deadline}>{formatDate(opportunity.deadline)}</time>
+              {deadlinePassed ? t.deadlinePassed : t.applyBy}{" "}
+              <time dateTime={opportunity.deadline}>{formatDate(opportunity.deadline, lang)}</time>
             </span>
           ) : (
-            <span>Rolling deadline</span>
+            <span>{t.rolling}</span>
           )}
         </p>
       </div>
 
       <ul className="card-meta">
         <li className="meta-item">
-          <Icon>{BriefcaseShapes}</Icon>
+          <TypeIcon type={opportunity.type} />
           {typeLabel}
         </li>
         <li className="meta-item">
@@ -116,8 +112,10 @@ export default function OpportunityCard({ opportunity, today, showAdminActions =
       <div className="card-footer">
         <ul className="card-pills">
           <li className={`pill pill-status-${opportunity.status}`}>{statusLabel}</li>
-          <li className="pill pill-relevance">Lived experience: {relevanceLabel}</li>
+          <li className="pill pill-relevance">{fill(t.livedExperience, { level: relevanceLabel })}</li>
+          <TrustPill listing={opportunity} today={today} lang={lang} />
         </ul>
+        {!showAdminActions ? <SaveButton listingId={opportunity.id} title={view.text.title} copy={savedCopy} /> : null}
         {showAdminActions ? (
           <div className="card-actions">
             <Link

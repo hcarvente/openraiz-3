@@ -1,12 +1,21 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import AuthLinks from "@/components/AuthLinks";
+import LanguageToggle from "@/components/LanguageToggle";
+import HeaderMenu from "@/components/HeaderMenu";
+import NavLinks from "@/components/NavLinks";
+import { localePath } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-// Logo-only header: the OpenRaiz sprout mark plus wordmark.
+// The site header, placed once in app/layout.js: the OpenRaiz sprout mark plus wordmark, the main navigation (About,
+// Opportunities, then sign-in or account links), and a small decorative accent line.
 // The sprout is ported from the original site's header (a stem, two leaves,
 // and roots below a ground line, tying to "raíz" = root).
-export default function SiteHeader() {
+export default function SiteHeader({ lang = "en", showLanguageToggle = true }) {
+  const t = getDictionary(lang);
   return (
     <header className="site-header">
-      <Link className="logo" href="/">
+      <Link className="logo" href={localePath(lang)}>
         <svg
           className="logo-mark"
           width="30"
@@ -29,6 +38,20 @@ export default function SiteHeader() {
         </svg>
         OpenRaiz
       </Link>
+      <HeaderMenu label={t.nav.label} menuLabel={t.nav.menu}>
+        <Suspense fallback={null}>
+          <NavLinks labels={{ about: t.nav.about, opportunities: t.nav.opportunities, interview: t.nav.interview, saved: t.nav.saved }} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <AuthLinks lang={lang} />
+        </Suspense>
+        {showLanguageToggle ? (
+          <Suspense fallback={null}>
+            <LanguageToggle lang={lang} label={t.nav.otherLanguage} hint={t.nav.otherLanguageHint} />
+          </Suspense>
+        ) : null}
+      </HeaderMenu>
+      <div className="header-accent" aria-hidden="true" />
     </header>
   );
 }
