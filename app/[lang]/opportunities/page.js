@@ -52,7 +52,9 @@ function SearchForm({ lang, filters, states, dictionary }) {
   const s = dictionary.search;
   const card = dictionary.card;
   return (
-    <form className="search-form" method="get" action={localePath(lang, "/opportunities")} role="search" aria-label={s.formLabel}>
+    // The key changes with the address's filters, so the form is rebuilt and the boxes show the new values. Without it,
+    // "Clear filters" empties the address and the results, but the drop-downs keep showing the old choices.
+    <form key={JSON.stringify(filters)} className="search-form" method="get" action={localePath(lang, "/opportunities")} role="search" aria-label={s.formLabel}>
       <div className="search-row">
         <div className="field search-field">
           <label htmlFor="f-q">{s.search}</label>
